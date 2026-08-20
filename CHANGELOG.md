@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [5.0.1] - 2026-08-21
+
+### Fixed
+- **`Critical — Button Below Video Missing`** The "Hotkeys" button no longer failed to appear on watch pages. Root cause: injection anchored on `#header-menu`, an element YouTube's current watch layout no longer renders, so the injection waiter always timed out. Injection now anchors on `ytd-watch-metadata` and targets the actions row (`#actions ytd-menu-renderer #top-level-buttons-computed`, with `#flexible-item-buttons` / `#menu-top-level-buttons` as fallbacks for older layouts). Applies to both the userscript and the browser extension (shared core).
+
+### Changed
+- The button is appended to the end of the actions row (after Like/Share) instead of being inserted before the Like button, matching YouTube's native button ordering
+- Button wrapper uses flex alignment so it centers correctly within the actions row
+
+---
+
 ## [5.0](./docs/Release%20Notes/RELEASE_NOTES_v5.0.md) - 2026-03-07
 
 ### Added
@@ -275,6 +286,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ---
 
 ## [Unreleased]()
+
+
+## [5.0.1] - 2026-08-20
+
+### Added
+-
+
+### Changed
+-
+
+### Fixed
+-
 
 ### Planned Features
 - [ ] Hotkey profiles (save/load multiple configurations)

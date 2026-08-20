@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Disable YouTube Hotkeys with Modern Settings Page
 // @namespace    https://github.com/VKrishna04
-// @version      5.0.0
+// @version      5.0.1
 // @description  Disable various YouTube hotkeys with fine-grained control (Excludes Search/Comments)
 // @author       VKrishna04
 // @match        *://www.youtube.com/*
@@ -666,24 +666,14 @@
     });
   }
 
-  function injectActionButton() {
+  function injectActionButton(actionsContainer) {
     if (document.getElementById("yt-hk-action-btn")) return;
-
-    const headerMenu = document.querySelector("#header-menu");
-    if (!headerMenu) return;
-
-    const menuRenderer = headerMenu.querySelector("ytd-menu-renderer");
-    if (!menuRenderer) return;
-
-    const actionsContainer =
-      menuRenderer.querySelector("#top-level-buttons-computed") ||
-      menuRenderer.querySelector("#menu-top-level-buttons") ||
-      menuRenderer.querySelector("#flexible-item-buttons");
-    if (!actionsContainer) return;
+    if (!actionsContainer || !actionsContainer.isConnected) return;
 
     const wrapper = document.createElement("div");
     wrapper.id = "yt-hk-action-btn";
-    wrapper.style.display = "inline-block";
+    wrapper.style.display = "flex";
+    wrapper.style.alignItems = "center";
     wrapper.style.marginLeft = "8px";
 
     const btn = document.createElement("button");
@@ -717,31 +707,33 @@
     btn.onclick = openSettings;
     wrapper.appendChild(btn);
 
-    actionsContainer.insertBefore(wrapper, actionsContainer.firstChild);
+    actionsContainer.appendChild(wrapper);
   }
+
+  // Current watch layout: the actions row (like/share/…) lives inside
+  // ytd-watch-metadata > #actions > ytd-menu-renderer. Older layouts used
+  // #menu-top-level-buttons, kept as a fallback.
+  const ACTIONS_CONTAINER_SELECTOR = [
+    "#actions ytd-menu-renderer #top-level-buttons-computed",
+    "#actions ytd-menu-renderer #flexible-item-buttons",
+    "#actions ytd-menu-renderer #menu-top-level-buttons",
+  ].join(", ");
 
   async function tryInjectButton() {
     if (!window.location.pathname.startsWith("/watch")) return;
     if (document.getElementById("yt-hk-action-btn")) return;
 
-    const headerMenu = await waitForElement("#header-menu", document, 15000);
-    if (!headerMenu || document.getElementById("yt-hk-action-btn")) return;
-
-    const menuRenderer = await waitForElement(
-      "ytd-menu-renderer",
-      headerMenu,
-      10000
-    );
-    if (!menuRenderer || document.getElementById("yt-hk-action-btn")) return;
+    const metadata = await waitForElement("ytd-watch-metadata", document, 20000);
+    if (!metadata || document.getElementById("yt-hk-action-btn")) return;
 
     const container = await waitForElement(
-      "#top-level-buttons-computed, #menu-top-level-buttons, #flexible-item-buttons",
-      menuRenderer,
-      10000
+      ACTIONS_CONTAINER_SELECTOR,
+      metadata,
+      15000
     );
     if (!container || document.getElementById("yt-hk-action-btn")) return;
 
-    injectActionButton();
+    injectActionButton(container);
   }
 
   function removeActionButton() {
