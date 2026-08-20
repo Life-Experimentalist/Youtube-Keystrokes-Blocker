@@ -27,7 +27,10 @@ param(
     [ValidateSet('chrome', 'firefox', 'all')]
     [string]$Browser = 'all',
 
-    [string]$OutputDir = ''
+    [string]$OutputDir = '',
+
+    # Skip ZIP creation and keep build/ dir intact for unpacked-extension testing.
+    [switch]$Dev
 )
 
 # Resolve the directory containing this script BEFORE enabling strict mode
@@ -218,14 +221,43 @@ function New-BrowserPackage {
     Copy-Item (Join-Path $optSrc 'options.js')   (Join-Path $optOut 'options.js')
     Copy-Item (Join-Path $optSrc 'options.css')  (Join-Path $optOut 'options.css')
 
+    # --- Dev mode: keep unpacked build dir, skip ZIP ---
+    if ($Dev) {
+        Write-Host "   [DEV] Unpacked build ready at: build\$BrowserName" -ForegroundColor Yellow
+        Write-Host "   [DEV] Load this folder as an unpacked extension in your browser." -ForegroundColor Yellow
+        # Do NOT delete tempDir — caller needs it for browser testing.
+        return
+    }
+
     # --- Zip ---
     $zipName = "youtube-hotkeys-blocker-v${Version}-${BrowserName}.zip"
     $zipPath = Join-Path $OutputDir $zipName
 
     if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
 
+    Add-Type -AssemblyName System.IO.Compression
     Add-Type -AssemblyName System.IO.Compression.FileSystem
-    [System.IO.Compression.ZipFile]::CreateFromDirectory($tempDir, $zipPath)
+
+    # Use ZipArchive directly so entry names use forward slashes (ZIP spec requires this).
+    # ZipFile::CreateFromDirectory uses backslashes on Windows, causing "invalid file name" errors.
+    $zipStream = [System.IO.File]::Open($zipPath, [System.IO.FileMode]::CreateNew)
+    $archive = New-Object System.IO.Compression.ZipArchive($zipStream, [System.IO.Compression.ZipArchiveMode]::Create)
+    try {
+        $allFiles = Get-ChildItem -Path $tempDir -Recurse -File
+        foreach ($file in $allFiles) {
+            $relativePath = $file.FullName.Substring($tempDir.Length).TrimStart('\', '/')
+            $entryName = $relativePath.Replace('\', '/')   # ensure forward slashes
+            $entry = $archive.CreateEntry($entryName, [System.IO.Compression.CompressionLevel]::Optimal)
+            $entryStream = $entry.Open()
+            $fileStream = [System.IO.File]::OpenRead($file.FullName)
+            try { $fileStream.CopyTo($entryStream) }
+            finally { $fileStream.Close(); $entryStream.Close() }
+        }
+    }
+    finally {
+        $archive.Dispose()
+        $zipStream.Dispose()
+    }
 
     Write-Host "   [OK] Created: release\$zipName" -ForegroundColor Green
 

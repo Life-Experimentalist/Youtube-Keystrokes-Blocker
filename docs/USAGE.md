@@ -1,316 +1,177 @@
 # Usage Guide
 
+---
+
 ## Quick Start
 
-1. **Install the script** following the [Installation Guide](INSTALLATION.md)
-2. **Visit YouTube** and play any video
-3. **Look for the keyboard icon (⌨️)** in the player controls
-4. **Click to open settings**
-5. **Toggle switches** to customize which hotkeys are blocked
-6. **Click "Save Changes"**
+1. Install the extension or userscript — see [INSTALLATION.md](INSTALLATION.md)
+2. Open any YouTube video
+3. Click the **Hotkeys** button (⌨) in the actions bar below the video
+4. Toggle switches on or off, then click **Save**
 
 ---
 
 ## Accessing Settings
 
-### Method 1: Player Button (Recommended)
-1. Play a YouTube video
-2. Look at the video player controls (bottom-right)
-3. Find the **keyboard icon (⌨️)**
-4. Click it to open the settings modal
+There are three ways to reach the settings:
 
-### Method 2: Userscript Manager Menu
-1. Click your userscript manager icon (top-right of browser)
-2. Look for "YouTube Hotkey Settings"
-3. Click to open the settings
+### 1. In-page button (recommended)
 
----
+The **Hotkeys** button appears in the YouTube actions bar below the video — next to Like, Dislike, Share, and Clip. Click it to open the settings panel.
 
-## Understanding the Settings Modal
+### 2. Extension popup
 
-The settings modal appears as a dark panel with:
-- **Header:** "Hotkey Settings" with a close button (×)
-- **Toggle switches:** Each hotkey has an ON/OFF toggle
-- **Save button:** Click to apply your changes
+Click the extension icon in your browser toolbar for a compact panel with all toggles. Changes take effect immediately in any open YouTube tab.
 
-### Toggle Meanings
-- **🟢 ON (Active)** = The hotkey is **BLOCKED** on YouTube
-- **⚫ OFF (Inactive)** = The hotkey **WORKS NORMALLY** on YouTube
+### 3. Full options page
+
+Click the ⚙ gear icon in the popup (or go to your browser's extension settings → YouTube Keystrokes Blocker → Options) for a full-page view organised into labelled sections.
+
+> The in-page button and the extension popup/options page are fully in sync — any change in one is reflected in the others immediately.
 
 ---
 
-## Available Hotkeys
+## Understanding Toggles
 
-### 1. Numbers (0–9)
-- **Default:** Blocked (ON)
-- **Normal Function:** Jump to timeline percentage
-- **Example:** Press "5" to jump to 50% of the video
-- **Why Block?** Prevents accidental jumps while typing
+| Toggle state | Meaning |
+|---|---|
+| **ON** (coloured) | That key is **blocked** — pressing it does nothing on YouTube |
+| **OFF** (grey) | That key **works normally** |
 
-### 2. Spacebar
-- **Default:** Allowed (OFF)
-- **Normal Function:** Play/Pause video
-- **Why Block?** You might want pause to be intentional only
+---
 
-### 3. Arrow Keys (↑ ↓ ← →)
-- **Default:** Allowed (OFF)
-- **Normal Functions:**
-  - ← / → = Rewind/Forward 5 seconds
-  - ↑ / ↓ = Navigate comments
-- **Why Block?** Can interfere with page scrolling
+## Hotkey Reference
 
-### 4. Ctrl + Left Arrow
-- **Default:** Blocked (ON)
-- **Normal Function:** Jump to previous chapter
-- **Why Block?** Accidental chapter skips
+### Basic Controls (shown by default)
 
-### 5. Ctrl + Right Arrow
-- **Default:** Blocked (ON)
-- **Normal Function:** Jump to next chapter
-- **Why Block?** Accidental chapter skips
+| Setting | Key(s) | YouTube action | Default |
+|---|---|---|---|
+| Disable Numbers | 0–9 | Jump to timeline % | **Blocked** |
+| Disable Spacebar | Space | Play / Pause | Allowed |
+| Disable ← → (seek) | Arrow Left / Right | Seek ±5 s | Allowed |
+| Disable ↑ ↓ (volume) | Arrow Up / Down | Volume ±5% | Allowed |
+| Disable Ctrl + ← | Ctrl + Left | Previous chapter | **Blocked** |
+| Disable Ctrl + → | Ctrl + Right | Next chapter | **Blocked** |
+| Disable F | F | Toggle fullscreen | Allowed |
+| Disable M | M | Toggle mute | **Blocked** |
+| Disable V | V | Toggle captions | Allowed |
+| Disable Speed | Shift + < / > | Playback speed | Allowed |
+| Disable Frame Skip | , / . | Frame-by-frame (paused) | Allowed |
 
-### 6. F Key
-- **Default:** Allowed (OFF)
-- **Normal Function:** Toggle fullscreen
-- **Why Block?** Only if you want fullscreen button only
+### Playback & Navigation (advanced)
 
-### 7. M Key
-- **Default:** Blocked (ON)
-- **Normal Function:** Mute/Unmute video
-- **Why Block:** Prevents accidental muting while typing
+| Setting | Key(s) | YouTube action |
+|---|---|---|
+| Play/Pause (k) | K | Alternative play/pause |
+| Rewind 10 s (j) | J | Seek back 10 s |
+| Fast Forward 10 s (l) | L | Seek forward 10 s |
+| Previous Video (Shift+P) | Shift + P | Go to previous video |
+| Next Video (Shift+N) | Shift + N | Go to next video |
+| Shortcuts Help (Shift+/) | Shift + / | Open YouTube shortcuts overlay |
 
-### 8. Shift + < / > (Speed Control)
-- **Default:** Allowed (OFF)
-- **Normal Function:** Slow down (Shift+<) / Speed up (Shift+>)
-- **Why Block?** Prevents accidental playback speed changes
+### Captions & Accessibility
 
-### 9. Period (.) / Comma (,)
-- **Default:** Allowed (OFF)
-- **Normal Functions:**
-  - (.) = Next frame
-  - (,) = Previous frame
-- **Why Block?** Advanced feature, rarely needed
+| Setting | Key(s) | YouTube action |
+|---|---|---|
+| Captions (c) | C | Toggle closed captions |
+| Text Opacity (o) | O | Cycle subtitle text opacity |
+| Window Opacity (w) | W | Cycle subtitle background opacity |
+| Font Size + | + | Increase caption font size |
+| Font Size − | − | Decrease caption font size |
+
+### View Modes & UI
+
+| Setting | Key(s) | YouTube action |
+|---|---|---|
+| Theatre Mode (t) | T | Toggle theatre / default view |
+| Miniplayer (i) | I | Toggle picture-in-picture |
+| Escape (close dialog) | Esc | Close dialogs / exit fullscreen |
+
+### Spherical / 360° Video
+
+| Setting | Key(s) | YouTube action |
+|---|---|---|
+| Pan Up (w) | W | Pan camera up |
+| Pan Down (s) | S | Pan camera down |
+| Pan Left (a) | A | Pan camera left |
+| Pan Right (d) | D | Pan camera right |
+| Zoom In | + / ] | Zoom into spherical view |
+| Zoom Out | − / [ | Zoom out of spherical view |
 
 ---
 
 ## Common Configurations
 
-### Configuration 1: Minimal Blocking (Casual Users)
-```
-Numbers (0–9):        ON  ✓
-Spacebar:             OFF
-Arrow Keys:           OFF
-Ctrl+Left/Right:      ON  ✓
-F Key:                OFF
-M Key:                ON  ✓
-Speed Control:        OFF
-Frame Skip:           OFF
-```
-**Use Case:** Just prevent number keys and muting
+### Minimal (default)
+Block only the most accidentally-triggered keys: numbers, M (mute), Ctrl+Left/Right.
 
-### Configuration 2: Strict Mode (Focus)
 ```
-Numbers (0–9):        ON  ✓
-Spacebar:             ON  ✓
-Arrow Keys:           ON  ✓
-Ctrl+Left/Right:      ON  ✓
-F Key:                ON  ✓
-M Key:                ON  ✓
-Speed Control:        ON  ✓
-Frame Skip:           ON  ✓
+Numbers (0–9):    ON
+M (mute):         ON
+Ctrl + ← / →:    ON
+Everything else:  OFF
 ```
-**Use Case:** Block everything, use mouse only
 
-### Configuration 3: Music/Playlist Mode
-```
-Numbers (0–9):        ON  ✓
-Spacebar:             OFF (play/pause is useful)
-Arrow Keys:           ON  ✓
-Ctrl+Left/Right:      OFF
-F Key:                OFF
-M Key:                OFF
-Speed Control:        OFF
-Frame Skip:           ON  ✓
-```
-**Use Case:** Listening to music, want spacebar for play/pause
+### Focus mode — mouse only
+Block everything; use mouse controls for all playback.
 
-### Configuration 4: Accessibility Mode
 ```
-Numbers (0–9):        OFF
-Spacebar:             OFF
-Arrow Keys:           OFF
-Ctrl+Left/Right:      ON  ✓
-F Key:                OFF
-M Key:                OFF
-Speed Control:        OFF
-Frame Skip:           OFF
+Numbers:          ON    Spacebar:      ON
+Arrow keys:       ON    Ctrl+←/→:     ON
+F / M / V / K:   ON    J / L / T:    ON
+Speed / Frame:   ON
 ```
-**Use Case:** Full keyboard access, only block chapter navigation
+
+### Background listening
+Keep spacebar and volume arrows; block seek keys to avoid skipping tracks.
+
+```
+Numbers:          ON
+← → (seek):       ON
+J / L:            ON
+Spacebar:         OFF   (play/pause still works)
+↑ ↓ (volume):    OFF   (volume control still works)
+```
 
 ---
 
 ## Smart Text Detection
 
-The script automatically detects when you're typing and **never blocks keys** in these situations:
+Hotkey blocking is automatically disabled whenever you are typing:
 
-✅ **Search bar** - Type without worrying about hotkeys
-✅ **Comments section** - Write comments freely
-✅ **YouTube Chat** - No interference in live chat
-✅ **Any input field** - Text areas are protected
-✅ **Content editable areas** - Rich text editors are safe
+- YouTube search bar
+- Comments section
+- Live chat
+- Any `<input>`, `<textarea>`, or `contentEditable` field
 
-This means you can safely type numbers, spaces, and other characters without triggering YouTube's hotkeys.
-
----
-
-## Settings Persistence
-
-Your settings are saved automatically when you click "Save Changes."
-
-### Where Are Settings Stored?
-- **Browser Storage:** localStorage (built-in browser storage)
-- **Cloud:** Nowhere - completely local and private
-- **Sync:** Not synced across browsers
-
-### How to Back Up Settings
-Since settings are stored locally, here's how to preserve them:
-
-1. Take a screenshot of your settings before clearing browser data
-2. Export your browser profile
-3. Keep a text file with your preferred configuration
-
-### How to Reset to Defaults
-1. Click each toggle to turn OFF all hotkeys (all white/gray)
-2. Click "Save Changes"
-3. Now all hotkeys are enabled (default state)
-
-Or manually:
-1. Open your browser developer tools (F12)
-2. Go to Console tab
-3. Type: `localStorage.removeItem('hotkeySettings')`
-4. Press Enter
-5. Refresh YouTube
+You can type freely in these areas without any key being intercepted.
 
 ---
 
-## Hotkey Testing
+## Settings Storage
 
-Want to verify your settings are working?
+Settings are stored in `chrome.storage.sync` (extension) or the userscript manager's storage (userscript). They are:
 
-### Test Number Keys
-1. Open YouTube video
-2. In settings, toggle "Disable Numbers" ON
-3. While watching, press "5"
-4. Video should NOT jump to 50%
-5. Try toggling OFF and test again
+- Local to your browser profile (not sent anywhere)
+- Synced across devices if you are signed into Chrome/Edge sync or Firefox Sync
+- Preserved across browser restarts and YouTube navigations
 
-### Test Spacebar
-1. Toggle "Disable Spacebar" ON
-2. Press spacebar while video is playing
-3. Video should NOT pause
-4. Toggle OFF and test again
+### Resetting to defaults
 
-### Test Arrow Keys
-1. Toggle "Disable Arrow Keys" ON
-2. Press left/right arrow
-3. Video should NOT skip forward/backward
-4. Toggle OFF and test again
+Click the **Reset to defaults** button in the in-page modal, or the **Reset** button in the popup or options page. This restores the factory defaults shown in the table above.
 
 ---
 
-## Troubleshooting Usage Issues
+## Troubleshooting
 
-### Settings Won't Save
-1. Close the settings modal
-2. Click the keyboard icon again
-3. Check if your toggles reverted
-4. Try using "Save Changes" button again
+**A key is still working even though the toggle is ON**
+Make sure you clicked **Save**. Changes in the in-page modal are not live until saved. Changes in the popup and options page save immediately when you click the Save button.
 
-**Solution:**
-- Check if browser allows storage for youtube.com
-- Try in a private/incognito window
-- Disable any privacy extensions temporarily
+**The Hotkeys button didn't appear when I opened a video**
+This is fixed in v5.0.0. If it still happens: check you are on a `/watch` page, wait for the page to fully load, and confirm the extension is enabled.
 
-### Hotkeys Still Work Despite Being Toggled ON
-- Wait a moment for page to fully load
-- Refresh the YouTube page (F5)
-- Close and reopen the browser
-- Reinstall the script
+**The popup shows different settings from the in-page modal**
+This shouldn't happen in v5.0.0+. If it does, click Save in whichever panel has your intended settings to sync the state.
 
-### Keys Not Being Blocked Even Though Toggled OFF
-- Make sure you clicked "Save Changes"
-- Verify in a new YouTube tab
-- Try pressing keys in the video area specifically (not the page)
-
-### Modal Closes Unexpectedly
-- Click the keyboard icon again to reopen
-- Try clicking "Save Changes" more slowly
-- This is a known UI behavior - refresh to continue
-
----
-
-## Performance Notes
-
-- **Memory Impact:** ~2-3 MB (negligible)
-- **CPU Impact:** Minimal (only processes keydown events)
-- **Page Load Time:** No impact (script loads after page)
-- **Battery Life:** No noticeable drain on laptops/phones
-
----
-
-## Privacy & Security
-
-✅ **Completely Private**
-- No data collection
-- No analytics
-- No remote connections
-- All settings stored locally
-
-✅ **No Permissions Required** (except running on youtube.com)
-- Can't access other websites
-- Can't steal passwords
-- Can't read your history
-- Can't modify file system
-
-✅ **Open Source**
-- Code is publicly available on GitHub
-- Anyone can review what it does
-- No hidden operations
-
----
-
-## Tips & Tricks
-
-💡 **Tip 1: Keyboard-Only Navigation**
-- Disable arrow keys to prevent accidental navigation
-- Use mouse for all navigation instead
-- Great for preventing distractions
-
-💡 **Tip 2: Perfect for Accessibility**
-- Use number keys? Block them
-- Use custom keyboard shortcuts? Leave them enabled
-- Customize for your specific needs
-
-💡 **Tip 3: Different Profiles**
-- Take screenshots of different configurations
-- Switch between them by toggling manually
-- Share configurations with friends
-
-💡 **Tip 4: Testing New Settings**
-- Open YouTube in a new tab
-- Adjust one setting at a time
-- Test the hotkey immediately
-- Click Save and move to next setting
-
----
-
-## Getting Help
-
-📖 **Documentation:** [README.md](../README.md)
-📦 **Installation Help:** [INSTALLATION.md](INSTALLATION.md)
-🐛 **Report Issues:** [GitHub Issues](https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/issues)
-💬 **Discussions:** [GitHub Discussions](https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/discussions)
-
----
-
-**Last Updated:** January 2026
+**Nothing is working on YouTube**
+Check the extension is enabled in your browser's extension manager and that it has permission to run on `youtube.com`. Try refreshing the YouTube tab.

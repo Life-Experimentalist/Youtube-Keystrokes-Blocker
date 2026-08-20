@@ -1,350 +1,263 @@
 # Development Guide
 
-This guide is for developers who want to contribute to YouTube Keystrokes Blocker or understand how it works.
-
 ---
 
 ## Project Structure
 
 ```
 Youtube-Keystrokes-Blocker/
-├── disable-yt-hotkeys.user.js    # Main userscript file
-├── index.html                      # GitHub Pages homepage
-├── README.md                       # Project overview
-├── docs/
-│   ├── INSTALLATION.md            # Installation instructions
-│   ├── USAGE.md                   # Usage guide
-│   └── DEVELOPMENT.md             # This file
-└── assets/
-    └── (screenshots, images)
+├── disable-yt-hotkeys.user.js    # Userscript (master source for hotkey logic)
+├── src/
+│   ├── gm-shims.js               # Extension shim layer (assembles into content.js)
+│   ├── content.js                # Generated — do not edit directly
+│   ├── content.css               # Injected styles for the in-page modal
+│   ├── background.js             # MV3 service worker (seeds default settings)
+│   ├── icons/
+│   │   └── icon.svg              # Source icon (rasterised to PNG for Chrome)
+│   ├── manifests/
+│   │   ├── manifest.chrome.json  # Chrome / Edge manifest
+│   │   └── manifest.firefox.json # Firefox manifest
+│   ├── popup/
+│   │   ├── popup.html
+│   │   ├── popup.js
+│   │   └── popup.css
+│   └── options/
+│       ├── options.html
+│       ├── options.js
+│       └── options.css
+├── scripts/
+│   ├── build.js                  # Main build script
+│   └── update-version.js         # Version bumper
+├── release/                      # Build artifacts (git-ignored)
+│   └── <version>/
+│       ├── youtube-hotkeys-blocker-v<ver>-chrome.zip
+│       ├── youtube-hotkeys-blocker-v<ver>-firefox.zip
+│       └── youtube-hotkeys-blocker-v<ver>-userscript.user.js
+└── .github/
+    └── workflows/
+        └── release.yml           # Builds + publishes GitHub Release on tag push
 ```
 
 ---
 
-## How the Script Works
+## Architecture
 
-### 1. Script Initialization
-```javascript
-(function () {
-  "use strict";
+### Dual-distribution model
 
-  // Load settings from browser storage
-  let settings = GM_getValue("hotkeySettings", {
-    // ... default settings
-  });
+The project ships two things from one codebase:
 
-  // Rest of script
-})();
+| Distribution | File | Storage |
+|---|---|---|
+| Userscript | `disable-yt-hotkeys.user.js` | `GM_setValue` / `GM_getValue` |
+| Browser extension | `build/<browser>/content.js` | `chrome.storage.sync` (flat keys) |
+
+**Source of truth:** `disable-yt-hotkeys.user.js` contains all hotkey-blocking logic and the in-page settings modal. Any change to hotkey behaviour goes in this file.
+
+### How the extension content script is assembled
+
+`scripts/build.js` produces `src/content.js` by combining:
+
+1. `src/gm-shims.js` — async IIFE wrapper that:
+   - Registers early SPA navigation listeners (Phase 1, synchronous)
+   - Loads `chrome.storage.sync` into `_store` (Phase 2, async)
+   - Provides `GM_getValue`, `GM_setValue`, `GM_addStyle`, `GM_registerMenuCommand`, `GM_info` shims
+   - Processes any navigation events that fired during storage load (Phase 3)
+
+2. The body of `disable-yt-hotkeys.user.js` (IIFE wrapper stripped)
+
+The combined file is wrapped in a single `(async function() { ... })()`.
+
+### Storage schema
+
+The popup, options page, and background script all use **flat keys** in `chrome.storage.sync`:
+
+```js
+{
+  disableNumericKeys: true,
+  disableMKey: true,
+  disableCtrlLeft: true,
+  // ... one key per setting
+}
 ```
 
-The script runs in an IIFE (Immediately Invoked Function Expression) to avoid polluting the global namespace.
+`GM_getValue("hotkeySettings", defaults)` in the shim layer reconstructs the settings object from these flat keys. `GM_setValue("hotkeySettings", settings)` writes back as flat keys. This keeps all three surfaces (content script modal, popup, options page) in sync without any message passing.
 
-### 2. Event Listener Setup
-```javascript
-window.addEventListener("keydown", function(e) {
-  // Check if user is typing
-  const isTyping = /* ... */;
-  if (isTyping) return;
+### First-load injection
 
-  // Check each configured hotkey
-  if (settings.disableNumericKeys && e.key >= "0" && e.key <= "9") {
-    e.preventDefault();
-    e.stopPropagation();
-    return;
-  }
-  // ... more hotkey checks
-});
-```
-
-The script listens for `keydown` events and prevents default behavior based on settings.
-
-### 3. UI Components
-
-#### Settings Modal
-- Created dynamically when keyboard icon is clicked
-- Uses YouTube's color scheme for seamless integration
-- Stores settings using `GM_setValue()`
-
-#### Player Button
-- Injected into YouTube's right-control bar
-- Custom SVG keyboard icon
-- Triggers settings modal on click
-
-### 4. Settings Persistence
-```javascript
-// Save settings
-GM_setValue("hotkeySettings", settings);
-
-// Load settings
-let settings = GM_getValue("hotkeySettings", {/* defaults */});
-```
-
-Uses Greasemonkey API for browser-independent storage.
+YouTube is a SPA. On a direct navigation to `/watch`, it fires `yt-navigate-finish` and `yt-page-data-updated` while `chrome.storage.sync.get` is still pending in the content script. The shim layer captures these with `_earlyNavPending` (Phase 1) and calls `tryInjectButton()` the moment storage resolves (Phase 3). Function declarations in the userscript core are hoisted into the IIFE scope, making `tryInjectButton` available before its source line executes.
 
 ---
 
-## Key Functions
+## Build System
 
-### `openSettings()`
-- Removes existing modal
-- Creates modal DOM structure
-- Adds toggle switches for each hotkey
-- Adds event listeners for save/close
-- Applies CSS styling
+### Requirements
 
-### `addPlayerButton()`
-- Finds YouTube's right controls
-- Creates button with keyboard SVG
-- Inserts before settings button
-- Adds click handler
+- Node.js ≥ 18
+- `npm install` (installs `archiver`, `sharp`, `web-ext`)
 
-### Mutation Observer
-```javascript
-const observer = new MutationObserver((mutations) => {
-  if (!document.getElementById("yt-hotkey-btn")) {
-    addPlayerButton();
-  }
-});
-observer.observe(document.body, { childList: true, subtree: true });
+### Commands
+
+```bash
+# Build both browsers (production — runs web-ext lint on Firefox)
+npm run build
+
+# Build a single browser
+npm run build:chrome
+npm run build:firefox
+
+# Dev build (no zip, no lint — load build/<browser>/ as unpacked extension)
+npm run dev
+npm run dev:chrome
+npm run dev:firefox
+
+# Skip lint in production if needed
+node scripts/build.js --skip-lint
+
+# Bump version across all files
+npm run version:patch   # 5.0.0 → 5.0.1
+npm run version:minor   # 5.0.0 → 5.1.0
+npm run version:major   # 5.0.0 → 6.0.0
+
+# Clean build directory
+npm run clean
 ```
 
-Detects when YouTube navigation changes (SPA) and re-adds button if needed.
+### What `npm run build` does
+
+1. **Version validation** — aborts if `package.json`, `manifest.chrome.json`, `manifest.firefox.json`, and the userscript `@version` tag are out of sync
+2. **Assemble `content.js`** — strips the userscript's `==UserScript==` header and IIFE wrapper, appends to `gm-shims.js`
+3. **Chrome build** — generates PNG icons via `sharp`, copies all files, zips to `release/<version>/`
+4. **Firefox build** — copies SVG icon, copies all files, runs `web-ext lint --warnings-as-errors`, zips to `release/<version>/`
+5. **Copies userscript** to `release/<version>/` as a release artifact
 
 ---
 
-## Technical Details
+## Loading for Development
 
-### Hotkey Detection
+### Chrome / Edge
 
-The script checks multiple event properties:
-- `e.key` - Character representation ("5", "F", "M")
-- `e.code` - Physical key ("ArrowLeft", "Space")
-- `e.ctrlKey` - Ctrl modifier
-- `e.shiftKey` - Shift modifier
+1. `npm run dev:chrome`
+2. Navigate to `chrome://extensions/`
+3. Enable **Developer Mode**
+4. Click **Load unpacked** → select `build/chrome/`
 
-### Input Detection
-```javascript
-const isTyping =
-  target.tagName === "INPUT" ||
-  target.tagName === "TEXTAREA" ||
-  target.isContentEditable;
-```
+After making changes, run `npm run dev:chrome` again, then click the reload button on the extension card.
 
-Prevents blocking keys when user is typing.
+### Firefox
 
-### CSS Styling
-- Uses CSS variables for consistency
-- Dark theme matching YouTube's interface
-- Smooth transitions and animations
-- Accessible toggle switches
+1. `npm run dev:firefox`
+2. Navigate to `about:debugging#/runtime/this-firefox`
+3. Click **Load Temporary Add-on…** → select any file inside `build/firefox/`
+
+After changes, run `npm run dev:firefox` again, then click Reload in `about:debugging`.
+
+### Userscript
+
+Edit `disable-yt-hotkeys.user.js` directly. Tampermonkey picks up changes on the next YouTube page load.
+
+> **Important:** Any change to hotkey-blocking logic must be made in `disable-yt-hotkeys.user.js`. Run `npm run build` (or `npm run dev`) to regenerate `content.js` and `src/content.js` for the extension.
 
 ---
 
-## Making Changes
+## Adding a New Hotkey
 
-### Adding a New Hotkey
+### 1. Add to defaults in `disable-yt-hotkeys.user.js`
 
-1. **Add to default settings:**
-```javascript
-let settings = GM_getValue("hotkeySettings", {
-  // ... existing settings
-  disableNewHotkey: true,  // Add here
-});
+```js
+const DEFAULT_SETTINGS = {
+  // ... existing
+  disableNewKey: false,
+};
 ```
 
-2. **Add to modal options:**
-```javascript
-let options = [
-  // ... existing options
-  {
-    id: "disableNewHotkey",
-    label: 'Disable "X" Key',
-    checked: settings.disableNewHotkey,
-  },
-];
-```
+### 2. Add blocking logic in `handleHotkeyEvent`
 
-3. **Add event listener check:**
-```javascript
-if (settings.disableNewHotkey && e.key.toLowerCase() === "x") {
-  e.preventDefault();
-  e.stopPropagation();
+```js
+if (currentSettings.disableNewKey && e.key === "x") {
+  block();
   return;
 }
 ```
 
-### Modifying UI
+### 3. Add to base or advanced options array
 
-The modal is created dynamically in `openSettings()`. To change:
-- Add/remove options from the `options` array
-- Modify CSS in `GM_addStyle()` call
-- Adjust modal dimensions or layout
+```js
+const baseOptions = [
+  // ...
+  { id: "disableNewKey", label: 'Disable "X" Key', checked: liveSettings.disableNewKey },
+];
+```
 
-### Testing Changes
+### 4. Mirror the same changes in `src/popup/popup.js` and `src/options/options.js`
 
-1. Edit `disable-yt-hotkeys.user.js`
-2. Go to YouTube in your browser
-3. Your userscript manager auto-reloads changes
-4. Refresh YouTube page
-5. Test your changes
+The popup and options page have their own copies of `DEFAULT_SETTINGS` and option arrays — keep them identical to the userscript.
 
----
+### 5. Mirror in `src/background.js`
 
-## Browser APIs Used
+Add the new key to `DEFAULT_SETTINGS` so it's seeded on first install.
 
-### Greasemonkey APIs
-- `GM_registerMenuCommand()` - Menu option in manager
-- `GM_setValue()` - Store data locally
-- `GM_getValue()` - Load stored data
-- `GM_addStyle()` - Inject CSS
+### 6. Rebuild
 
-### DOM APIs
-- `document.createElement()` - Create elements
-- `document.querySelector()` - Find elements
-- `element.addEventListener()` - Listen to events
-- `MutationObserver` - Watch for DOM changes
-
-### Standard JavaScript
-- `requestAnimationFrame()` - Smooth animations
-- `setTimeout()` - Delayed actions
-- `JSON` - Settings serialization
+```bash
+npm run dev:chrome   # verify in Chrome
+npm run dev:firefox  # verify in Firefox
+```
 
 ---
 
-## Performance Considerations
+## Release Workflow
 
-### Why Event Listener Works Well
-- `keydown` fires before default action
-- Allows `preventDefault()` to block hotkey
-- Low frequency event (only on key press)
-- Minimal CPU usage
+```bash
+# 1. Commit all changes
+git add -A && git commit -m "feat: description"
 
-### Why MutationObserver is Safe
-- Throttled to only check when DOM changes
-- Only adds button if it's missing
-- Doesn't interfere with YouTube's code
-- Single observer for entire body
+# 2. Bump version (syncs package.json, both manifests, userscript @version, README, CHANGELOG)
+npm run version:minor
 
-### Memory Management
-- Settings loaded once on script load
-- Modal created/destroyed only when needed
-- Listener attached once, never removed
-- No memory leaks or dangling references
+# 3. Review and fill in CHANGELOG.md
+
+# 4. Commit the version bump
+git add -A && git commit -m "chore: bump version to x.y.z"
+
+# 5. Tag — this triggers GitHub Actions to build and publish the release
+git tag vx.y.z
+git push && git push --tags
+```
+
+GitHub Actions (`release.yml`) runs `npm run build`, verifies the artifacts, then creates a GitHub Release with the ZIP files and userscript attached.
+
+---
+
+## Firefox AMO Compliance
+
+The build includes `web-ext lint --warnings-as-errors` on every production Firefox build. Current status: **0 errors, 0 warnings**.
+
+There is one informational notice (`MISSING_DATA_COLLECTION_PERMISSIONS`) about a future Firefox Nightly requirement. It does not block submission. Once Mozilla finalises the JSON schema for that field, it will be added to `manifest.firefox.json`.
 
 ---
 
 ## Browser Compatibility
 
-### Supported APIs by Browser
-
-| API                   | Chrome | Firefox | Edge | Safari |
-| --------------------- | ------ | ------- | ---- | ------ |
-| addEventListener      | ✓      | ✓       | ✓    | ✓      |
-| MutationObserver      | ✓      | ✓       | ✓    | ✓      |
-| GM_getValue/setValue  | ✓      | ✓       | ✓    | ✓      |
-| requestAnimationFrame | ✓      | ✓       | ✓    | ✓      |
-
-All features work on all modern browsers with userscript support.
+| Feature | Chrome 90+ | Firefox 112+ | Edge 90+ |
+|---|---|---|---|
+| MV3 service worker | ✓ | ✓ | ✓ |
+| `chrome.storage.sync` | ✓ | ✓ | ✓ |
+| `chrome.storage.onChanged` | ✓ | ✓ | ✓ |
+| SVG extension icons | — | ✓ | — |
+| PNG extension icons | ✓ | — | ✓ |
 
 ---
 
-## Common Issues & Solutions
+## Contributing
 
-### Issue: Changes don't apply
-**Solution:** Refresh YouTube page (F5) to reload script
-
-### Issue: Settings modal doesn't appear
-**Solution:** Check browser console (F12) for errors
-
-### Issue: Hotkeys still work when toggled ON
-**Solution:** Ensure `e.preventDefault()` is called
-
-### Issue: Settings don't persist
-**Solution:** Check that `GM_setValue()` is being called
-
----
-
-## Contributing Guidelines
-
-### Before Contributing
 1. Fork the repository
-2. Clone to your local machine
-3. Create a feature branch
-4. Make your changes
-5. Test thoroughly on YouTube
-6. Submit a pull request
+2. Create a feature branch: `git checkout -b feat/my-change`
+3. Make changes — run `npm run dev` and test on YouTube
+4. Submit a pull request
 
-### Code Style
-- Use consistent indentation (2 spaces)
-- Clear variable names
-- Comments for complex logic
-- No unnecessary dependencies
-
-### Testing Checklist
-- [ ] Script loads without errors
-- [ ] All hotkeys can be toggled
-- [ ] Settings save properly
-- [ ] Settings persist on refresh
-- [ ] Keyboard icon visible
-- [ ] Works on multiple YouTube pages
-- [ ] No interference with typing
-- [ ] Smooth animations
-- [ ] Mobile responsiveness (if applicable)
-
-### Documentation
-- Update README.md if adding features
-- Document new settings in docs/USAGE.md
-- Add version notes to CHANGELOG
-- Update installation guide if needed
-
----
-
-## Version Management
-
-### Version Format: MAJOR.MINOR
-
-- **MAJOR:** Breaking changes or significant features
-- **MINOR:** Bug fixes and small improvements
-
-### Update Process
-1. Make changes and test locally
-2. Update version in script header
-3. Update version in docs if needed
-4. Commit with version bump message
-5. Push to main branch
-6. Create GitHub release
-
----
-
-## Future Improvements
-
-Potential enhancements for future versions:
-- [ ] Keyboard shortcut profiles (save/load multiple configs)
-- [ ] Hotkey remapping (reassign keys)
-- [ ] Video type exclusions (don't block on live streams)
-- [ ] Whitelist/blacklist channels
-- [ ] Custom hotkey combinations
-- [ ] Statistics tracking (which keys are pressed)
-- [ ] Dark/light theme toggle in modal
-- [ ] Export/import settings
-
----
-
-## Getting Help
-
-📧 **Questions?** Open a discussion on GitHub
-🐛 **Found a bug?** Report it on GitHub Issues
-💡 **Have an idea?** Start a discussion or submit a PR
-
----
-
-## Related Resources
-
-- [Tampermonkey Documentation](https://www.tampermonkey.net/documentation.php)
-- [MDN: Window.addEventListener](https://developer.mozilla.org/en-US/docs/Web/API/Window/addEventListener)
-- [MDN: MutationObserver](https://developer.mozilla.org/en-US/docs/Web/API/MutationObserver)
-- [YouTube Player API](https://developers.google.com/youtube/iframe_api_reference)
-
----
-
-**Last Updated:** January 2026
+**Pre-PR checklist:**
+- [ ] `npm run build` completes with 0 errors, 0 warnings
+- [ ] Button appears on first `/watch` load (no reload required)
+- [ ] Settings saved in popup are immediately reflected in the page
+- [ ] Settings saved in the in-page modal are reflected in the popup
+- [ ] Hotkeys blocked correctly; not blocked when typing in search/comments

@@ -1,11 +1,16 @@
 #!/usr/bin/env node
 // scripts/build.js — Build YouTube Keystrokes Blocker for Chrome/Edge and Firefox.
-// Usage: node scripts/build.js [--browser chrome|firefox|all] [--dev]
-//   --browser   Target browser (default: all)
-//   --dev       Skip ZIP, leave build/ dir for unpacked-extension testing
+//
+// Usage:
+//   node scripts/build.js [--browser chrome|firefox|all] [--dev] [--skip-lint]
+//
+//   --browser     Target browser (default: all)
+//   --dev         Skip ZIP and AMO lint; leave build/ dir for unpacked-extension testing
+//   --skip-lint   Skip web-ext lint even in production builds
 
 import fs from "fs";
 import path from "path";
+import { spawnSync } from "child_process";
 import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -22,6 +27,7 @@ const browserArg = args.includes("--browser")
   ? args[args.indexOf("--browser") + 1]
   : "all";
 const isDev = args.includes("--dev");
+const skipLint = args.includes("--skip-lint");
 
 if (!["chrome", "firefox", "all"].includes(browserArg)) {
   console.error(`Unknown browser: ${browserArg}. Use chrome, firefox, or all.`);
@@ -29,19 +35,76 @@ if (!["chrome", "firefox", "all"].includes(browserArg)) {
 }
 
 // ---------------------------------------------------------------------------
-// Version (source of truth: manifest.chrome.json)
+// Structured logger
 // ---------------------------------------------------------------------------
-const chromeManifest = JSON.parse(
-  fs.readFileSync(path.join(MANIFESTS, "manifest.chrome.json"), "utf8")
+const log = {
+  section: (msg) => console.log(`\n${"─".repeat(50)}\n  ${msg}\n${"─".repeat(50)}`),
+  step: (msg) => console.log(`  » ${msg}`),
+  ok: (msg) => console.log(`  ✓ ${msg}`),
+  warn: (msg) => console.log(`  ⚠ ${msg}`),
+  error: (msg) => console.error(`  ✗ ${msg}`),
+  info: (msg) => console.log(`    ${msg}`),
+};
+
+// ---------------------------------------------------------------------------
+// Version (source of truth: package.json)
+// ---------------------------------------------------------------------------
+const pkgJson = JSON.parse(
+  fs.readFileSync(path.join(ROOT, "package.json"), "utf8")
 );
-const VERSION = chromeManifest.version;
-console.log(`\n[*] Building version: v${VERSION}`);
+const VERSION = pkgJson.version;
+
+// ---------------------------------------------------------------------------
+// Version validation — all version strings must match across every file
+// ---------------------------------------------------------------------------
+function validateVersions() {
+  log.step("Validating version consistency");
+
+  const errors = [];
+
+  const chromeMf = JSON.parse(
+    fs.readFileSync(path.join(MANIFESTS, "manifest.chrome.json"), "utf8")
+  );
+  if (chromeMf.version !== VERSION) {
+    errors.push(
+      `manifest.chrome.json has "${chromeMf.version}", expected "${VERSION}"`
+    );
+  }
+
+  const ffMf = JSON.parse(
+    fs.readFileSync(path.join(MANIFESTS, "manifest.firefox.json"), "utf8")
+  );
+  if (ffMf.version !== VERSION) {
+    errors.push(
+      `manifest.firefox.json has "${ffMf.version}", expected "${VERSION}"`
+    );
+  }
+
+  const userscriptPath = path.join(ROOT, "disable-yt-hotkeys.user.js");
+  const userscript = fs.readFileSync(userscriptPath, "utf8");
+  const versionMatch = userscript.match(/@version\s+([\d.]+)/);
+  if (!versionMatch) {
+    errors.push("disable-yt-hotkeys.user.js is missing a @version tag");
+  } else if (versionMatch[1] !== VERSION) {
+    errors.push(
+      `disable-yt-hotkeys.user.js @version is "${versionMatch[1]}", expected "${VERSION}"`
+    );
+  }
+
+  if (errors.length > 0) {
+    log.error("Version mismatch — run `npm run version:patch` to sync:");
+    errors.forEach((e) => log.error(`  • ${e}`));
+    process.exit(1);
+  }
+
+  log.ok(`All files at v${VERSION}`);
+}
 
 // ---------------------------------------------------------------------------
 // Assemble content.js from gm-shims.js + userscript core
 // ---------------------------------------------------------------------------
 function assembleContentJs() {
-  console.log("[*] Assembling content.js...");
+  log.step("Assembling content.js");
 
   const shims = fs.readFileSync(path.join(SRC, "gm-shims.js"), "utf8");
   let userscript = fs.readFileSync(
@@ -49,14 +112,19 @@ function assembleContentJs() {
     "utf8"
   );
 
-  // Normalize line endings
   userscript = userscript.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+
+  // Strip userscript header (==UserScript== block)
+  userscript = userscript.replace(/\/\/ ==UserScript==[\s\S]*?\/\/ ==\/UserScript==\n?/, "");
 
   // Extract body: everything after the IIFE opening + "use strict" line
   const iifeOpen = '(function () {\n  "use strict";\n';
   const openIdx = userscript.indexOf(iifeOpen);
-  if (openIdx < 0)
-    throw new Error("Could not find IIFE opening in userscript. Check file format.");
+  if (openIdx < 0) {
+    throw new Error(
+      'Could not find IIFE opening in userscript. Expected: (function () {\n  "use strict";\n'
+    );
+  }
 
   let core = userscript.substring(openIdx + iifeOpen.length);
 
@@ -73,7 +141,7 @@ function assembleContentJs() {
     "\n\n})();";
 
   fs.writeFileSync(path.join(SRC, "content.js"), contentJs, "utf8");
-  console.log(`   [OK] content.js (${Math.round(contentJs.length / 1024)} KB)`);
+  log.ok(`content.js (${Math.round(contentJs.length / 1024)} KB)`);
 }
 
 // ---------------------------------------------------------------------------
@@ -85,8 +153,30 @@ async function generateIcons(iconsDir) {
   for (const size of [16, 48, 128]) {
     const outPath = path.join(iconsDir, `icon${size}.png`);
     await sharp(svgBuffer).resize(size, size).png().toFile(outPath);
-    console.log(`   [OK] icon${size}.png`);
+    log.ok(`icon${size}.png`);
   }
+}
+
+// ---------------------------------------------------------------------------
+// Firefox AMO lint via web-ext
+// ---------------------------------------------------------------------------
+function lintFirefox(buildDir) {
+  log.step("Running web-ext lint (Firefox AMO compliance)");
+  const result = spawnSync(
+    "node",
+    [
+      path.join(ROOT, "node_modules", "web-ext", "bin", "web-ext"),
+      "lint",
+      "--source-dir", buildDir,
+      "--warnings-as-errors",
+    ],
+    { stdio: "inherit", cwd: ROOT }
+  );
+  if (result.status !== 0) {
+    log.error("web-ext lint failed — fix AMO issues before packaging");
+    process.exit(1);
+  }
+  log.ok("web-ext lint passed");
 }
 
 // ---------------------------------------------------------------------------
@@ -122,7 +212,7 @@ async function createZip(sourceDir, zipPath) {
 // Build one browser package
 // ---------------------------------------------------------------------------
 async function buildBrowser(browser) {
-  console.log(`\n[BUILD] ${browser}`);
+  log.section(`Building ${browser}`);
 
   const buildDir = path.join(ROOT, "build", browser);
   if (fs.existsSync(buildDir)) fs.rmSync(buildDir, { recursive: true });
@@ -136,7 +226,7 @@ async function buildBrowser(browser) {
       path.join(SRC, "icons", "icon.svg"),
       path.join(iconsDir, "icon.svg")
     );
-    console.log("   [OK] icon.svg (Firefox)");
+    log.ok("icon.svg (Firefox)");
   } else {
     await generateIcons(iconsDir);
   }
@@ -148,28 +238,39 @@ async function buildBrowser(browser) {
     path.join(MANIFESTS, manifestFile),
     path.join(buildDir, "manifest.json")
   );
+  log.ok(`manifest.json (from ${manifestFile})`);
 
   // Core extension files
   fs.copyFileSync(path.join(SRC, "content.js"), path.join(buildDir, "content.js"));
   fs.copyFileSync(path.join(SRC, "content.css"), path.join(buildDir, "content.css"));
   fs.copyFileSync(path.join(SRC, "background.js"), path.join(buildDir, "background.js"));
+  log.ok("content.js, content.css, background.js");
 
   // Popup & options pages
   copyDir(path.join(SRC, "popup"), path.join(buildDir, "popup"));
   copyDir(path.join(SRC, "options"), path.join(buildDir, "options"));
+  log.ok("popup/, options/");
 
   if (isDev) {
-    console.log(`   [DEV] Unpacked build ready at: build/${browser}/`);
-    console.log(`   [DEV] Load this folder as an unpacked extension in your browser.`);
+    log.info(`Unpacked build ready at: build/${browser}/`);
+    log.info("Load this folder as an unpacked extension in your browser.");
     return;
   }
 
-  // ZIP
+  // Firefox AMO lint (before packaging)
+  if (browser === "firefox" && !skipLint) {
+    lintFirefox(buildDir);
+  }
+
+  // ZIP → release/VERSION/
+  const releaseVersionDir = path.join(RELEASE, VERSION);
+  fs.mkdirSync(releaseVersionDir, { recursive: true });
+
   const zipName = `youtube-hotkeys-blocker-v${VERSION}-${browser}.zip`;
-  const zipPath = path.join(RELEASE, zipName);
+  const zipPath = path.join(releaseVersionDir, zipName);
   if (fs.existsSync(zipPath)) fs.rmSync(zipPath);
   await createZip(buildDir, zipPath);
-  console.log(`   [OK] release/${zipName}`);
+  log.ok(`release/${VERSION}/${zipName}`);
 
   // Cleanup temp build dir
   fs.rmSync(buildDir, { recursive: true });
@@ -179,27 +280,35 @@ async function buildBrowser(browser) {
 // Entry point
 // ---------------------------------------------------------------------------
 async function main() {
-  fs.mkdirSync(RELEASE, { recursive: true });
+  log.section(`YouTube Keystrokes Blocker — Build v${VERSION}`);
 
+  validateVersions();
   assembleContentJs();
 
   const browsers = browserArg === "all" ? ["chrome", "firefox"] : [browserArg];
   for (const b of browsers) await buildBrowser(b);
 
   if (!isDev) {
+    const releaseVersionDir = path.join(RELEASE, VERSION);
+
     // Copy userscript as a release artifact
     const userscriptName = `youtube-hotkeys-blocker-v${VERSION}-userscript.user.js`;
     fs.copyFileSync(
       path.join(ROOT, "disable-yt-hotkeys.user.js"),
-      path.join(RELEASE, userscriptName)
+      path.join(releaseVersionDir, userscriptName)
     );
-    console.log(`\n   [OK] ${userscriptName}`);
-  }
+    log.ok(`release/${VERSION}/${userscriptName}`);
 
-  console.log(`\n[DONE] Build complete. Artifacts in: release/\n`);
+    log.section("Build complete");
+    log.info(`All artifacts in: release/${VERSION}/`);
+  } else {
+    log.section("Dev build complete");
+    log.info("Load build/<browser>/ as an unpacked extension.");
+  }
 }
 
 main().catch((err) => {
-  console.error(err);
+  log.error(err.message);
+  if (process.env.DEBUG) console.error(err.stack);
   process.exit(1);
 });

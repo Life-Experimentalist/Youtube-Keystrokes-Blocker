@@ -1,162 +1,77 @@
-# Release Notes & Version Documentation
+# Release History
 
-Complete release documentation for YouTube Keystrokes Blocker
+All releases are published to [GitHub Releases](https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/releases).
 
-## 📋 Latest Release
-
-### [v4.4 - January 24, 2026](./Release%20Notes/RELEASE_NOTES_v4.4.md) ⭐ **CURRENT**
-
-**Critical bug fix** - Button now appears reliably on first page load without refresh
-
-**Key Features**:
-- ✅ Fixed race condition in button injection
-- ✅ Event-driven architecture with YouTube SPA support
-- ✅ Exponential backoff retry logic
-- ✅ Automated version management scripts
-- ✅ GitHub Actions CI/CD validation
-
-[Read Full Release Notes →](./Release%20Notes/RELEASE_NOTES_v4.4.md)
+Each release includes three artifacts:
+- `youtube-hotkeys-blocker-v<ver>-chrome.zip` — Chrome and Edge
+- `youtube-hotkeys-blocker-v<ver>-firefox.zip` — Firefox (AMO-linted)
+- `youtube-hotkeys-blocker-v<ver>-userscript.user.js` — Tampermonkey / Violentmonkey / Greasemonkey
 
 ---
 
-## 📚 Previous Releases
+## v5.0.0 — Current
 
-### [v4.3 - January 23, 2026](./Release%20Notes/RELEASE_NOTES_v4.3.md)
+**Major rewrite.** Cross-browser extension (Chrome/Edge/Firefox) alongside the existing userscript.
 
-**Enhancement release** - Settings management improvements and better hotkey detection
-
-**Key Features**:
-- ✅ Smart settings reloading with real-time synchronization
-- ✅ Enhanced hotkey detection for spacebar and F/M keys
-- ✅ Visual feedback when settings are saved
-- ✅ Multi-selector injection with fallbacks
-- ✅ Manifest v3.0 support
-- ✅ Updated distribution URLs
-
-[Read Full Release Notes →](./Release%20Notes/RELEASE_NOTES_v4.3.md)
+- **Fixed: first-load button injection** — the Hotkeys button now appears immediately on the first `/watch` page load without a manual reload. Root cause was an async storage load racing YouTube's SPA navigation events; fixed by registering early navigation listeners synchronously before the `chrome.storage.sync` await.
+- **Fixed: storage schema mismatch** — popup and options page write flat keys to `chrome.storage.sync`; the shim layer now correctly reconstructs the settings object from those flat keys in `GM_getValue` and writes back as flat keys in `GM_setValue`. All three surfaces (in-page modal, popup, options) are fully in sync.
+- **New: Manifest V3 browser extension** — Chrome/Edge and Firefox builds, both MV3.
+- **New: Firefox AMO lint** — every production build runs `web-ext lint --warnings-as-errors` (0 errors, 0 warnings).
+- **New: explicit CSP** — `script-src 'self'; object-src 'self'` in both manifests for Chrome Web Store compliance.
+- **New: build system** (`scripts/build.js`) — version validation gate, assembly pipeline, icon rasterisation, zip packaging, AMO lint, `release/<version>/` artifact layout.
+- **New: GitHub Actions** (`release.yml`) — tag-triggered workflow that builds, lints, verifies artifacts, and publishes a GitHub Release.
+- **New: version management** (`scripts/update-version.js`) — bumps version across all four files atomically.
 
 ---
 
-### [v4.2 - January 20, 2026](./Release%20Notes/RELEASE_NOTES_v4.2.md)
+## v4.x — Legacy (userscript only)
 
-**UI Enhancement** - Improved modal readability and styling
+v4.4 and earlier were userscript-only releases. See `docs/Release Notes/` for archived per-version notes.
 
-**Changes**:
-- Larger font sizes in settings modal
-- Enhanced button styling with rounded corners
-- Removed modal scrollbars
-- Better visual hierarchy
-
-[Read Full Release Notes →](./Release%20Notes/RELEASE_NOTES_v4.2.md)
-
----
-
-### [v4.1 - Prior Release](./Release%20Notes/RELEASE_NOTES_v4.1.md)
-
-YouTube-native design with Greasy Fork integration
-
-[Read Full Release Notes →](./Release%20Notes/RELEASE_NOTES_v4.1.md)
+| Version | Date | Notes |
+|---|---|---|
+| 4.4 | 2026-01-24 | Timing fix for button injection (partial — fully fixed in v5.0.0) |
+| 4.3 | 2026-01-23 | Settings sync improvements |
+| 4.2 | 2026-01-20 | UI enhancements |
+| 4.1 | 2026-01 | Initial modern design |
 
 ---
 
-## 🔄 Version Timeline
+## Upgrade Notes
 
-```
-v4.4 (2026-01-24) ⭐ CURRENT
-  ↑ Critical timing fix
-v4.3 (2026-01-23)
-  ↑ Settings improvements
-v4.2 (2026-01-20)
-  ↑ UI enhancements
-v4.1 (Earlier)
-  ↑ Initial modern design
-```
+### From v4.x (userscript) to v5.0.0 (extension)
 
----
+The extension and userscript are independent installs — you can run either or both.
 
-## 📖 How to Read Release Notes
+If switching from userscript to extension:
+1. Install the extension from GitHub Releases
+2. Your settings will start from defaults (extension uses `chrome.storage.sync`, not GM storage)
+3. Optionally uninstall the userscript from your manager
 
-Each release note document includes:
+If keeping the userscript:
+- Update from Greasy Fork — it checks for updates automatically via the `@updateURL` header
 
-1. **Overview** - What the release is about
-2. **New Features** - What was added
-3. **Technical Improvements** - How things changed under the hood
-4. **Bug Fixes** - What was fixed
-5. **Upgrade Instructions** - How to get the update
-6. **Known Issues** - Limitations or known problems
-7. **Quality Checklist** - Testing and validation done
+### Settings compatibility
+
+Settings in v5.0.0 use flat keys in `chrome.storage.sync`. Previous userscript versions used `GM_setValue("hotkeySettings", {...})` as a compound object. These are separate storage systems; migrating between them is a manual process (toggle your preferred settings after first install).
 
 ---
 
-## 🚀 Upgrade Guide
+## Release Workflow
 
-### Automatic Updates
-- **Greasy Fork**: Updates deliver automatically within 24 hours
-- **Tampermonkey/Violentmonkey**: Auto-check via extension settings
-- **Brave/Vivaldi**: Built-in userscript managers auto-update
-
-### Manual Update
-Visit the [Greasy Fork script page](https://greasyfork.org/en/scripts/563265-disable-youtube-hotkeys-with-modern-settings-page) and click "Install this script"
-
-### From Source
 ```bash
-git pull origin main
-# or checkout specific version
-git checkout tags/v4.4
+# 1. Commit changes
+git add -A && git commit -m "feat: description"
+
+# 2. Bump version (updates package.json, both manifests, userscript @version, README, CHANGELOG)
+npm run version:minor   # or patch / major
+
+# 3. Fill in CHANGELOG.md
+
+# 4. Commit and tag
+git add -A && git commit -m "chore: bump version to x.y.z"
+git tag vx.y.z
+git push && git push --tags
 ```
 
----
-
-## ❓ FAQ
-
-### Q: Will my settings be preserved when I update?
-**A**: Yes! All versions are backward compatible. Your settings will be automatically preserved.
-
-### Q: What if I have an old version, should I update?
-**A**: Yes, recommended! Each new version includes improvements and bug fixes. Updates are non-breaking and seamless.
-
-### Q: Can I downgrade to an older version?
-**A**: You can, but not recommended. Newer versions are always more compatible with current YouTube. Use `git checkout tags/vX.Y` if needed.
-
-### Q: What's the difference between patch, minor, and major versions?
-- **Patch** (4.4.1): Bug fixes and small improvements
-- **Minor** (4.5): New features, fully backward compatible
-- **Major** (5.0): Breaking changes or major redesigns
-
----
-
-## 📞 Support & Feedback
-
-- 🐛 **Report Issues**: [GitHub Issues](https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/issues)
-- 💬 **Discussions**: [GitHub Discussions](https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/discussions)
-- ⭐ **Feature Requests**: Create an issue with `[Feature Request]` tag
-- 📧 **Contact**: hello@vkrishna04.me
-
----
-
-## 🔗 Related Documentation
-
-- [CHANGELOG.md](../CHANGELOG.md) - Detailed changelog
-- [README.md](../README.md) - Project documentation
-- [CONTRIBUTING.md](../CONTRIBUTING.md) - Contributing guidelines
-- [scripts/README.md](../scripts/README.md) - Version automation guide
-
----
-
-## 📊 Version Support Matrix
-
-| Version | Release Date | Status   | Support         |
-| ------- | ------------ | -------- | --------------- |
-| 4.4     | 2026-01-24   | Stable ✅ | Active          |
-| 4.3     | 2026-01-23   | Stable ✅ | Active          |
-| 4.2     | 2026-01-20   | Stable ✅ | Supported       |
-| 4.1     | Earlier      | Legacy   | Limited         |
-| 4.0     | Much Earlier | Obsolete | ⚠️ Not Supported |
-
----
-
-**Last Updated**: January 24, 2026
-**Current Version**: 4.4
-**Status**: Active Development ✅
-
-Made with ❤️ by [VKrishna04](https://github.com/VKrishna04) | [Life Experimentalist](https://github.com/Life-Experimentalist)
+GitHub Actions takes it from there.
