@@ -143,6 +143,14 @@ https://greasyfork.org/en/scripts/563265-disable-youtube-hotkeys-with-modern-set
 ### Support URL
 `https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/issues`
 
+### Privacy Policy URL
+`https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/blob/main/docs/PRIVACY.md`
+
+> Chrome Web Store also requires the Privacy practices tab to be filled in.
+> Declare **no** data collection for every category, and check the three
+> certifications (no unrelated selling, no unrelated use, no creditworthiness use).
+> Single purpose: *"Blocks selected YouTube keyboard shortcuts on youtube.com."*
+
 ### License
 `Apache License 2.0`
 
@@ -159,7 +167,7 @@ https://greasyfork.org/en/scripts/563265-disable-youtube-hotkeys-with-modern-set
 - Upload the `youtube-hotkeys-blocker-vX.X.X-chrome.zip` artifact (Chrome build works on Edge)
 - Category: `Productivity`
 - Age rating: `All ages`
-- Privacy policy: reference the GitHub README privacy section or create a brief statement: *"This extension does not collect, transmit, or store any personal data. All settings are saved locally in your browser."*
+- Privacy policy: `https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/blob/main/docs/PRIVACY.md`
 
 ---
 

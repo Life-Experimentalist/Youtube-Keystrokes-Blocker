@@ -1,6 +1,6 @@
 {
   "name": "youtube-keystrokes-blocker",
-  "version": "5.0.1",
+  "version": "5.0.2",
   "type": "module",
   "description": "Control YouTube keyboard shortcuts with fine-grained settings. Block distracting hotkeys while keeping the ones you need.",
   "main": "disable-yt-hotkeys.user.js",

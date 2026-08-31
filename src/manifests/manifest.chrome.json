@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "YouTube Keystrokes Blocker",
-    "version": "5.0.1",
+    "version": "5.0.2",
     "description": "Control YouTube keyboard shortcuts with fine-grained settings. Block distracting hotkeys while keeping the ones you need.",
     "author": "VKrishna04",
     "homepage_url": "https://yt-hotkeys.vkrishna04.me/",
@@ -13,9 +13,6 @@
     },
     "permissions": [
         "storage"
-    ],
-    "host_permissions": [
-        "*://www.youtube.com/*"
     ],
     "background": {
         "service_worker": "background.js"
@@ -56,16 +53,6 @@
         "page": "options/options.html",
         "open_in_tab": true
     },
-    "web_accessible_resources": [
-        {
-            "resources": [
-                "icons/*"
-            ],
-            "matches": [
-                "*://www.youtube.com/*"
-            ]
-        }
-    ],
     "content_security_policy": {
         "extension_pages": "script-src 'self'; object-src 'self'"
     }

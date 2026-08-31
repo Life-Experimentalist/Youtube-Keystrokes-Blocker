@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [5.0.2] - 2026-08-31
+
+Store-compliance release. No behaviour changes — the blocking logic and the
+on-page button are identical to 5.0.1.
+
+### Added
+- **`Privacy Policy`** [docs/PRIVACY.md](./docs/PRIVACY.md) — required for Chrome Web Store and Edge Add-ons submission, and linked from the options page footer
+- Firefox manifest declares `data_collection_permissions: { required: ["none"] }`, satisfying the upcoming AMO data-disclosure requirement
+
+### Removed
+- **`Least Privilege`** Dropped `host_permissions` from both manifests. The content script is declared statically, and a `content_scripts` `matches` pattern is itself a host-permission grant — Firefox 127+ shows and grants it at install, and Chrome only requires `host_permissions` for *programmatic* injection or cross-origin requests. The entry granted nothing the extension used, and on Firefox it surfaced as a second, redundant permission prompt.
+- Dropped `web_accessible_resources` from both manifests. Nothing in the extension calls `runtime.getURL()` or references a packaged asset from the page, so this exposed the icon files to youtube.com for no reason.
+
+### Changed
+- `docs/STORE_LISTINGS.md` now carries the real privacy policy URL and the Chrome "Privacy practices" answers instead of a TODO
+
+---
+
 ## [5.0.1] - 2026-08-21
 
 ### Fixed
@@ -286,18 +304,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ---
 
 ## [Unreleased]()
-
-
-## [5.0.1] - 2026-08-20
-
-### Added
--
-
-### Changed
--
-
-### Fixed
--
 
 ### Planned Features
 - [ ] Hotkey profiles (save/load multiple configurations)
