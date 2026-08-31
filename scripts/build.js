@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// scripts/build.js — Build YouTube Keystrokes Blocker for Chrome/Edge and Firefox.
+// scripts/build.js — Build Keystrokes Blocker for YouTube for Chrome/Edge and Firefox.
 //
 // Usage:
 //   node scripts/build.js [--browser chrome|firefox|all] [--dev] [--skip-lint]
@@ -280,7 +280,7 @@ async function buildBrowser(browser) {
 // Entry point
 // ---------------------------------------------------------------------------
 async function main() {
-  log.section(`YouTube Keystrokes Blocker — Build v${VERSION}`);
+  log.section(`Keystrokes Blocker for YouTube — Build v${VERSION}`);
 
   validateVersions();
   assembleContentJs();

@@ -4,7 +4,7 @@
 
 ## General
 
-### What is YouTube Keystrokes Blocker?
+### What is Keystrokes Blocker for YouTube?
 
 A browser extension and userscript that gives you fine-grained control over YouTube's keyboard shortcuts. Block only the keys that disrupt you, leave everything else working normally.
 

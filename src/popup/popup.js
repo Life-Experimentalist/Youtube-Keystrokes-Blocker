@@ -1,4 +1,4 @@
-// popup.js — YouTube Keystrokes Blocker toolbar popup
+// popup.js — Keystrokes Blocker for YouTube toolbar popup
 
 const DEFAULT_SETTINGS = {
   disableNumericKeys: true,

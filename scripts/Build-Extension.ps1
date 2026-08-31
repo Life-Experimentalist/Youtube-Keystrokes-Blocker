@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Builds the YouTube Keystrokes Blocker browser extension for Chrome/Edge and/or Firefox.
+    Builds the Keystrokes Blocker for YouTube browser extension for Chrome/Edge and/or Firefox.
 
 .DESCRIPTION
     This script:

@@ -1,9 +1,25 @@
 # Changelog
 
-All notable changes to YouTube Keystrokes Blocker will be documented in this file.
+All notable changes to Keystrokes Blocker for YouTube will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+---
+
+## [5.1.0] - 2026-08-31
+
+Renamed. The extension is now **Keystrokes Blocker for YouTube**. Includes
+everything from 5.0.2, which was never published.
+
+### Changed
+- **`Rename`** The product name no longer leads with Google's trademark. Chrome Web Store branding policy discourages an extension name that begins with another company's mark, and it is a routine rejection reason; the trailing-qualifier form is the convention stores expect. Applied to both manifests (including the toolbar tooltip), the popup and options pages, the injected stylesheet header, the site, and all current documentation.
+- Store listing copy in `docs/STORE_LISTINGS.md` updated for Chrome, AMO, and Edge, and its permissions blurb now describes the content-script match rather than the `host_permissions` entry removed in 5.0.2
+
+### Unchanged
+- The userscript keeps its published name, *Disable YouTube Hotkeys with Modern Settings Page* — it does not lead with the trademark, and Greasy Fork has no equivalent policy
+- Historical release notes under `docs/Release Notes/` keep the name the product carried at the time
+- No functional change: blocking logic, settings keys, and the on-page button are identical to 5.0.1
 
 ---
 

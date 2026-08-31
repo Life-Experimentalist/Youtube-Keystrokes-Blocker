@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**YouTube Keystrokes Blocker** — browser extension and userscript
+**Keystrokes Blocker for YouTube** — browser extension and userscript
 Last updated: 2026-08-31
 
 ## Summary

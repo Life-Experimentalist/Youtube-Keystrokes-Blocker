@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Automated release script for YouTube Keystrokes Blocker
+    Automated release script for Keystrokes Blocker for YouTube
 
 .DESCRIPTION
     This script automates the release process:
@@ -30,7 +30,7 @@ $ProjectRoot = Split-Path -Parent $PSScriptRoot
 
 Write-Host ""
 Write-Host "=====================================================" -ForegroundColor Cyan
-Write-Host "  YouTube Keystrokes Blocker - Release Script       " -ForegroundColor Cyan
+Write-Host "  Keystrokes Blocker for YouTube - Release Script       " -ForegroundColor Cyan
 Write-Host "  Life Experimentalist Organization                 " -ForegroundColor Cyan
 Write-Host "=====================================================" -ForegroundColor Cyan
 Write-Host ""

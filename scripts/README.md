@@ -1,6 +1,6 @@
 # Version Management Scripts
 
-Automated tools for managing versions and releases of YouTube Keystrokes Blocker.
+Automated tools for managing versions and releases of Keystrokes Blocker for YouTube.
 
 ## 📜 Available Scripts
 

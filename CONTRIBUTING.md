@@ -1,6 +1,6 @@
-# Contributing to YouTube Keystrokes Blocker
+# Contributing to Keystrokes Blocker for YouTube
 
-Thank you for considering contributing to YouTube Keystrokes Blocker! We welcome all kinds of contributions from the community.
+Thank you for considering contributing to Keystrokes Blocker for YouTube! We welcome all kinds of contributions from the community.
 
 ---
 
@@ -444,7 +444,7 @@ By contributing, you agree that your contributions will be licensed under the Ap
 
 ---
 
-**Thank you for contributing to YouTube Keystrokes Blocker! 🎉**
+**Thank you for contributing to Keystrokes Blocker for YouTube! 🎉**
 
 Your efforts help make this project better for everyone.
 

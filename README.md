@@ -1,10 +1,10 @@
-# YouTube Keystrokes Blocker
+# Keystrokes Blocker for YouTube
 
-<img src="src/icons/icon.svg" alt="YouTube Keystrokes Blocker Logo" width="128" height="128" align="right">
+<img src="src/icons/icon.svg" alt="Keystrokes Blocker for YouTube Logo" width="128" height="128" align="right">
 
 Block distracting YouTube keyboard shortcuts while keeping the ones you need — available as a **native browser extension** and a **userscript**.
 
-[![Version](https://img.shields.io/badge/version-5.0.2-brightgreen?style=flat-square)](https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/releases/latest)
+[![Version](https://img.shields.io/badge/version-5.1.0-brightgreen?style=flat-square)](https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/releases/latest)
 [![GitHub Stars](https://img.shields.io/github/stars/Life-Experimentalist/Youtube-Keystrokes-Blocker?style=flat-square&logo=github)](https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/stargazers)
 [![GitHub Issues](https://img.shields.io/github/issues/Life-Experimentalist/Youtube-Keystrokes-Blocker?style=flat-square)](https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/issues)
 [![GitHub Last Commit](https://img.shields.io/github/last-commit/Life-Experimentalist/Youtube-Keystrokes-Blocker?style=flat-square)](https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/commits/main)

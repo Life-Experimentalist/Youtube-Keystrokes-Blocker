@@ -8,7 +8,7 @@ Product page copy for Chrome Web Store, Firefox AMO, and Edge Add-ons.
 
 ### Name (max 45 chars)
 ```
-YouTube Keystrokes Blocker
+Keystrokes Blocker for YouTube
 ```
 
 ### Short Description (max 132 chars)
@@ -21,7 +21,7 @@ Block distracting YouTube keyboard shortcuts individually. Disable only the hotk
 ```
 Take full control of YouTube's keyboard shortcuts.
 
-YouTube Keystrokes Blocker lets you individually enable or disable each of YouTube's hotkeys. Accidentally triggering shortcuts while scrolling or chatting? Block only the ones that cause problems — keep the rest working exactly as you expect.
+Keystrokes Blocker for YouTube lets you individually enable or disable each of YouTube's hotkeys. Accidentally triggering shortcuts while scrolling or chatting? Block only the ones that cause problems — keep the rest working exactly as you expect.
 
 ── KEY FEATURES ──
 
@@ -60,7 +60,7 @@ This extension only runs on youtube.com. It collects absolutely no data. All set
 ── PERMISSIONS ──
 
 • storage — save your hotkey preferences locally
-• youtube.com host permission — run only on YouTube pages
+• www.youtube.com — the extension's code runs only on YouTube pages and nowhere else
 
 ── OPEN SOURCE ──
 
@@ -93,7 +93,7 @@ youtube, youtube shortcuts, keyboard shortcuts, hotkeys, youtube hotkeys, keyboa
 
 ### Name
 ```
-YouTube Keystrokes Blocker
+Keystrokes Blocker for YouTube
 ```
 
 ### Summary (max 250 chars)
@@ -106,7 +106,7 @@ Block and fine-tune each YouTube keyboard shortcut individually. Disable only th
 ```
 Take full control of YouTube's keyboard shortcuts.
 
-YouTube Keystrokes Blocker lets you individually enable or disable each of YouTube's hotkeys. Accidentally triggering shortcuts while scrolling? Block only the problematic ones and keep the rest.
+Keystrokes Blocker for YouTube lets you individually enable or disable each of YouTube's hotkeys. Accidentally triggering shortcuts while scrolling? Block only the problematic ones and keep the rest.
 
 KEY FEATURES
 
@@ -196,5 +196,5 @@ Block distracting YouTube keyboard shortcuts with fine-grained, per-key control.
 - **Promotional tile** (Chrome): 440×280 px
 - **Small tile** (Chrome): 96×96 px
 - **Store icon**: use `icons/icon128.png` from the built extension
-- **Version**: 5.0.0
+- **Version**: keep in sync with `package.json` (see CHANGELOG for the current release)
 - **Manifest version**: 3 (MV3) — mention this in listing if store requires it

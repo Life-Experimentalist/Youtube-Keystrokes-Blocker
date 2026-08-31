@@ -1,4 +1,4 @@
-// options.js — YouTube Keystrokes Blocker full settings page
+// options.js — Keystrokes Blocker for YouTube full settings page
 
 const DEFAULT_SETTINGS = {
   disableNumericKeys: true,

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Builds all YouTube Keystrokes Blocker release artifacts (Chrome, Firefox, Userscript).
+    Builds all Keystrokes Blocker for YouTube release artifacts (Chrome, Firefox, Userscript).
 
 .DESCRIPTION
     This script:
@@ -43,7 +43,7 @@ if (-not (Test-Path $OutputDir)) {
 
 Write-Host ""
 Write-Host "=====================================================" -ForegroundColor Cyan
-Write-Host "  YouTube Keystrokes Blocker - Build All            " -ForegroundColor Cyan
+Write-Host "  Keystrokes Blocker for YouTube - Build All            " -ForegroundColor Cyan
 Write-Host "  Life Experimentalist Organization                 " -ForegroundColor Cyan
 Write-Host "=====================================================" -ForegroundColor Cyan
 Write-Host ""

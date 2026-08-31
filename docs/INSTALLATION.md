@@ -1,6 +1,6 @@
 # Installation Guide
 
-YouTube Keystrokes Blocker is available in two forms. Choose whichever fits your setup.
+Keystrokes Blocker for YouTube is available in two forms. Choose whichever fits your setup.
 
 ---
 

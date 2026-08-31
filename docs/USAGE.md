@@ -25,7 +25,7 @@ Click the extension icon in your browser toolbar for a compact panel with all to
 
 ### 3. Full options page
 
-Click the ⚙ gear icon in the popup (or go to your browser's extension settings → YouTube Keystrokes Blocker → Options) for a full-page view organised into labelled sections.
+Click the ⚙ gear icon in the popup (or go to your browser's extension settings → Keystrokes Blocker for YouTube → Options) for a full-page view organised into labelled sections.
 
 > The in-page button and the extension popup/options page are fully in sync — any change in one is reflected in the others immediately.
 
