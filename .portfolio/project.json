@@ -1,0 +1,29 @@
+{
+	"$schema": "https://vkrishna04.me/schemas/project-manifest.schema.json",
+	"manifestVersion": 2,
+	"tagline": "Toggle every YouTube hotkey individually.",
+	"summary": "Fine-grained control over YouTube keyboard shortcuts, as both a native browser extension for Chrome, Firefox and Edge and a userscript. Each of 30+ hotkeys can be toggled on its own, blocking suspends itself while you type in any input field, and settings persist through chrome.storage.sync or the userscript manager.",
+	"status": "maintained",
+	"icon": "SiYoutube",
+	"readme": true,
+	"technologies": [
+		"JavaScript",
+		"WebExtensions",
+		"Manifest V3"
+	],
+	"tags": [
+		"browser-extension",
+		"userscript",
+		"youtube",
+		"productivity"
+	],
+	"highlights": [
+		"Covers 30+ hotkeys individually: seeking, volume, chapters, playback speed, frame stepping and more.",
+		"Smart text detection suspends blocking while typing in search, comments or any other input field.",
+		"Ships two ways: a Manifest V3 extension and a Greasy Fork userscript, with settings synced in each."
+	],
+	"links": {
+		"repo": "https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker",
+		"package": "https://greasyfork.org/en/scripts/563265-disable-youtube-hotkeys-with-modern-settings-page"
+	}
+}
