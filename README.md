@@ -244,3 +244,7 @@ Bug reports and feature requests: [GitHub Issues](https://github.com/Life-Experi
 Created and maintained by [VKrishna04](https://github.com/VKrishna04) · [Life Experimentalist](https://github.com/Life-Experimentalist)
 
 If you find this useful, please [star the repository](https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker).
+
+---
+
+Built by [Krishna GSVV](https://vkrishna04.me). Project page: [vkrishna04.me/projects/youtube-keystrokes-blocker](https://vkrishna04.me/projects/youtube-keystrokes-blocker).
