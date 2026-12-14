@@ -4,6 +4,10 @@ import { createSign } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 const { CWS_SERVICE_ACCOUNT, CWS_PUBLISHER_ID, CWS_EXTENSION_ID } = process.env;
+if (!CWS_SERVICE_ACCOUNT) {
+  console.log("CWS_SERVICE_ACCOUNT is not set, skipping.");
+  process.exit(0);
+}
 const zip = process.argv[2];
 const account = JSON.parse(CWS_SERVICE_ACCOUNT);
 const item = `publishers/${CWS_PUBLISHER_ID}/items/${CWS_EXTENSION_ID}`;
