@@ -168,7 +168,7 @@ Click the **Reset to defaults** button in the in-page modal, or the **Reset** bu
 Changes save as soon as you flip a switch. If the key still works, refresh the YouTube tab.
 
 **The Hotkeys button didn't appear when I opened a video**
-This is fixed in v5.0.0. If it still happens: check you are on a `/watch` page, wait for the page to fully load, and confirm the extension is enabled.
+This is fixed in v5.2.0. If it still happens: check you are on a `/watch` page, wait for the page to fully load, and confirm the extension is enabled.
 
 **The popup shows different settings from the in-page modal**
 This shouldn't happen in v5.0.0+. If it does, refresh the YouTube tab.

@@ -35,6 +35,7 @@ Youtube-Keystrokes-Blocker/
 │   ├── manifests/
 │   │   ├── manifest.chrome.json  # Chrome / Edge
 │   │   └── manifest.firefox.json # Firefox
+│   ├── ui/                       # Shared popup/options UI (settings.js is generated)
 │   ├── popup/                    # Toolbar popup (popup.html/js/css)
 │   ├── options/                  # Full options page (options.html/js/css)
 │   └── icons/                    # SVG source icon
