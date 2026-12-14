@@ -31,7 +31,6 @@ Youtube-Keystrokes-Blocker/
 ├── src/
 │   ├── gm-shims.js               # Extension shim layer (assembled into content.js)
 │   ├── content.js                # Generated — do not edit directly
-│   ├── content.css               # Content script styles
 │   ├── background.js             # MV3 service worker
 │   ├── manifests/
 │   │   ├── manifest.chrome.json  # Chrome / Edge

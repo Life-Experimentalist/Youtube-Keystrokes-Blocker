@@ -10,7 +10,6 @@ Youtube-Keystrokes-Blocker/
 ├── src/
 │   ├── gm-shims.js               # Extension shim layer (assembles into content.js)
 │   ├── content.js                # Generated — do not edit directly
-│   ├── content.css               # Injected styles for the in-page modal
 │   ├── background.js             # MV3 service worker (seeds default settings)
 │   ├── icons/
 │   │   └── icon.svg              # Source icon (rasterised to PNG for Chrome)
@@ -21,9 +20,9 @@ Youtube-Keystrokes-Blocker/
 │   │   ├── popup.html
 │   │   ├── popup.js
 │   │   └── popup.css
+│   ├── ui/                       # Shared popup/options UI (settings.js is generated)
 │   └── options/
 │       ├── options.html
-│       ├── options.js
 │       └── options.css
 ├── scripts/
 │   ├── build.js                  # Main build script
@@ -188,9 +187,9 @@ const baseOptions = [
 ];
 ```
 
-### 4. Mirror the same changes in `src/popup/popup.js` and `src/options/options.js`
+### 4. Rebuild
 
-The popup and options page have their own copies of `DEFAULT_SETTINGS` and option arrays — keep them identical to the userscript.
+The popup and options page read `src/ui/settings.js`, which `scripts/build.js` generates from the `@shared-settings` block in the userscript. Do not edit it by hand.
 
 ### 5. Mirror in `src/background.js`
 

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Disable YouTube Hotkeys with Modern Settings Page
 // @namespace    https://github.com/VKrishna04
-// @version      5.1.0
+// @version      5.2.0
 // @description  Disable various YouTube hotkeys with fine-grained control (Excludes Search/Comments)
 // @author       VKrishna04
 // @match        *://www.youtube.com/*
@@ -22,39 +22,66 @@
   "use strict";
 
   // --- CONFIGURATION ---
-  const DEFAULT_SETTINGS = {
-    disableNumericKeys: true,
-    disableMKey: true,
-    disableCtrlLeft: true,
-    disableCtrlRight: true,
-    disableSpacebar: false,
-    disableHorizontalArrows: false,
-    disableVerticalArrows: false,
-    disablePlayPauseK: false,
-    disableRewindJ: false,
-    disableFastForwardL: false,
-    disablePreviousVideoP: false,
-    disableNextVideoN: false,
-    disableFKey: false,
-    disableVKey: false,
-    disableTheatreModeT: false,
-    disableMiniPlayerI: false,
-    disableCloseDialogEsc: false,
-    disableCaptionsC: false,
-    disableTextOpacityO: false,
-    disableWindowOpacityW: false,
-    disableFontIncrease: false,
-    disableFontDecrease: false,
-    disablePanUpW: false,
-    disablePanLeftA: false,
-    disablePanDownS: false,
-    disablePanRightD: false,
-    disableZoomIn: false,
-    disableZoomOut: false,
-    disableShiftSlash: false,
-    disableSpeedControl: false,
-    disableFrameSkip: false,
-  };
+  // @shared-settings-start
+  // [id, action, key, blocked by default]
+  const SETTING_GROUPS = [
+    [
+      "Playback",
+      [
+        ["disableSpacebar", "Play / pause", "Space", false],
+        ["disablePlayPauseK", "Play / pause", "K", false],
+        ["disableRewindJ", "Rewind 10 seconds", "J", false],
+        ["disableFastForwardL", "Forward 10 seconds", "L", false],
+        ["disableHorizontalArrows", "Seek back / forward", "← →", false],
+        ["disableNumericKeys", "Jump to a point in the video", "0-9", true],
+        ["disableCtrlLeft", "Previous chapter", "Ctrl ←", true],
+        ["disableCtrlRight", "Next chapter", "Ctrl →", true],
+        ["disableSpeedControl", "Playback speed", "Shift < >", false],
+        ["disableFrameSkip", "Frame step", ", .", false],
+        ["disablePreviousVideoP", "Previous video", "Shift P", false],
+        ["disableNextVideoN", "Next video", "Shift N", false],
+      ],
+    ],
+    [
+      "Sound and view",
+      [
+        ["disableVerticalArrows", "Volume up / down", "↑ ↓", false],
+        ["disableMKey", "Mute", "M", true],
+        ["disableFKey", "Fullscreen", "F", false],
+        ["disableTheatreModeT", "Theatre mode", "T", false],
+        ["disableMiniPlayerI", "Miniplayer", "I", false],
+        ["disableCloseDialogEsc", "Close dialog", "Esc", false],
+        ["disableShiftSlash", "Shortcuts help", "Shift /", false],
+      ],
+    ],
+    [
+      "Captions",
+      [
+        ["disableCaptionsC", "Captions on / off", "C", false],
+        ["disableVKey", "Captions", "V", false],
+        ["disableTextOpacityO", "Text opacity", "O", false],
+        ["disableWindowOpacityW", "Window opacity", "W", false],
+        ["disableFontIncrease", "Bigger text", "+", false],
+        ["disableFontDecrease", "Smaller text", "-", false],
+      ],
+    ],
+    [
+      "360° video",
+      [
+        ["disablePanUpW", "Pan up", "W", false],
+        ["disablePanLeftA", "Pan left", "A", false],
+        ["disablePanDownS", "Pan down", "S", false],
+        ["disablePanRightD", "Pan right", "D", false],
+        ["disableZoomIn", "Zoom in", "+ ]", false],
+        ["disableZoomOut", "Zoom out", "- [", false],
+      ],
+    ],
+  ];
+
+  const DEFAULT_SETTINGS = Object.fromEntries(
+    SETTING_GROUPS.flatMap(([, items]) => items.map((i) => [i[0], i[3]])),
+  );
+  // @shared-settings-end
 
   let settings = loadSettings();
 
@@ -85,6 +112,28 @@
   function handleHotkeyEvent(e) {
     const currentSettings = getSettings();
     const target = e.target;
+    const block = () => {
+      e.preventDefault();
+      e.stopPropagation();
+    };
+
+    // Synthetic events (our own "YouTube shortcut list" button) pass through.
+    if (!e.isTrusted) return;
+
+    // Keys pressed inside our panel work the panel and never reach YouTube.
+    const panel = document.getElementById("yt-hk-panel");
+    if (panel) {
+      if (e.key === "Escape") {
+        block();
+        closeSettings();
+        return;
+      }
+      if (panel.contains(target)) {
+        e.stopPropagation();
+        return;
+      }
+    }
+
     const isTyping =
       target.tagName === "INPUT" ||
       target.tagName === "TEXTAREA" ||
@@ -92,28 +141,18 @@
 
     if (isTyping) return;
 
-    const block = () => {
-      e.preventDefault();
-      e.stopPropagation();
-      // e.stopImmediatePropagation();
-    };
+    // Leave browser and OS shortcuts (Ctrl+F, Ctrl+1, Alt+Left...) alone.
+    if (e.metaKey || e.altKey) return;
+    if (e.ctrlKey) {
+      if (
+        (currentSettings.disableCtrlLeft && e.code === "ArrowLeft") ||
+        (currentSettings.disableCtrlRight && e.code === "ArrowRight")
+      ) {
+        block();
+      }
+      return;
+    }
 
-    if (
-      currentSettings.disableCtrlLeft &&
-      e.ctrlKey &&
-      e.code === "ArrowLeft"
-    ) {
-      block();
-      return;
-    }
-    if (
-      currentSettings.disableCtrlRight &&
-      e.ctrlKey &&
-      e.code === "ArrowRight"
-    ) {
-      block();
-      return;
-    }
     if (currentSettings.disablePlayPauseK && (e.key === "k" || e.key === "K")) {
       block();
       return;
@@ -169,7 +208,6 @@
     }
     if (
       currentSettings.disableHorizontalArrows &&
-      !e.ctrlKey &&
       ["ArrowLeft", "ArrowRight"].includes(e.code)
     ) {
       block();
@@ -177,7 +215,6 @@
     }
     if (
       currentSettings.disableVerticalArrows &&
-      !e.ctrlKey &&
       ["ArrowUp", "ArrowDown"].includes(e.code)
     ) {
       block();
@@ -296,529 +333,187 @@
     window.addEventListener(evt, handleHotkeyEvent, true);
   });
 
-  // --- 2. UI: SETTINGS MODAL ---
+  // --- 2. UI: SETTINGS PANEL ---
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  function closeSettings() {
+    document.getElementById("yt-hk-panel")?.remove();
+    document.getElementById("yt-hk-overlay")?.remove();
+    document.querySelector(".yt-hk-pill")?.focus();
+  }
+
   function openSettings() {
-    document.getElementById("yt-hotkey-settings-modal")?.remove();
-    document.getElementById("yt-hotkey-settings-overlay")?.remove();
+    closeSettings();
 
-    let overlay = document.createElement("div");
-    overlay.id = "yt-hotkey-settings-overlay";
-    overlay.className = "yt-hk-overlay";
+    const overlay = el("div");
+    overlay.id = "yt-hk-overlay";
+    overlay.onclick = closeSettings;
 
-    let modal = document.createElement("div");
-    modal.id = "yt-hotkey-settings-modal";
-    modal.className = "yt-hk-modal";
+    const panel = el("div");
+    panel.id = "yt-hk-panel";
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-modal", "true");
+    panel.setAttribute("aria-label", "Blocked keys");
 
-    // Header
-    let header = document.createElement("div");
-    header.className = "yt-hk-header";
+    const header = el("div", "yt-hk-header");
+    const heading = el("div");
+    heading.append(
+      el("h2", "", "Blocked keys"),
+      el("p", "", "Switch a key on to stop YouTube reacting to it."),
+    );
+    const closeBtn = el("button", "yt-hk-close", "✕");
+    closeBtn.setAttribute("aria-label", "Close");
+    closeBtn.onclick = closeSettings;
+    header.append(heading, closeBtn);
 
-    let titleContainer = document.createElement("div");
-    titleContainer.style.display = "flex";
-    titleContainer.style.alignItems = "baseline";
-    titleContainer.style.gap = "10px";
-
-    let title = document.createElement("h2");
-    title.textContent = "Hotkey Settings";
-    titleContainer.appendChild(title);
-
-    let versionSpan = document.createElement("span");
-    versionSpan.textContent = `v${GM_info.script.version}`;
-    versionSpan.style.fontSize = "11px";
-    versionSpan.style.color = "#aaa";
-    titleContainer.appendChild(versionSpan);
-
-    let closeIcon = document.createElement("div");
-    closeIcon.className = "yt-hk-close";
-    closeIcon.textContent = "❎";
-
-    header.append(titleContainer, closeIcon);
-    modal.appendChild(header);
-
-    // Content
-    let content = document.createElement("div");
-    content.className = "yt-hk-content";
-
-    const liveSettings = getSettings();
-
-    const resetSettings = () => {
-      settings = persistSettings(DEFAULT_SETTINGS);
-      [
-        ...document.querySelectorAll(".yt-hk-row input[type='checkbox']"),
-      ].forEach((checkbox) => {
-        if (checkbox.id in DEFAULT_SETTINGS) {
-          checkbox.checked = DEFAULT_SETTINGS[checkbox.id];
-        }
-      });
-    };
-
-    const baseOptions = [
-      {
-        id: "disableNumericKeys",
-        label: "Disable Numbers (0-9)",
-        checked: liveSettings.disableNumericKeys,
-      },
-      {
-        id: "disableSpacebar",
-        label: "Disable Spacebar",
-        checked: liveSettings.disableSpacebar,
-      },
-      {
-        id: "disableHorizontalArrows",
-        label: "Disable Progress Forward / Rewind (← →)",
-        checked: liveSettings.disableHorizontalArrows,
-      },
-      {
-        id: "disableVerticalArrows",
-        label: "Disable Volume Up / Down (↑ ↓)",
-        checked: liveSettings.disableVerticalArrows,
-      },
-      {
-        id: "disableCtrlLeft",
-        label: "Disable (Ctrl + Left)",
-        checked: liveSettings.disableCtrlLeft,
-      },
-      {
-        id: "disableCtrlRight",
-        label: "Disable Ctrl + Right",
-        checked: liveSettings.disableCtrlRight,
-      },
-      {
-        id: "disableFKey",
-        label: 'Disable "F" (Fullscreen)',
-        checked: liveSettings.disableFKey,
-      },
-      {
-        id: "disableMKey",
-        label: 'Disable "M" (Mute)',
-        checked: liveSettings.disableMKey,
-      },
-      {
-        id: "disableVKey",
-        label: 'Disable "V" (Captions toggle)',
-        checked: liveSettings.disableVKey,
-      },
-      {
-        id: "disableSpeedControl",
-        label: "Disable Speed (Shift+<>)",
-        checked: liveSettings.disableSpeedControl,
-      },
-      {
-        id: "disableFrameSkip",
-        label: "Disable Frame Skip (./,)",
-        checked: liveSettings.disableFrameSkip,
-      },
-    ];
-
-    const advancedOptions = [
-      {
-        id: "disablePlayPauseK",
-        label: "Play/Pause (k)",
-        checked: liveSettings.disablePlayPauseK,
-      },
-      {
-        id: "disableRewindJ",
-        label: "Rewind (j)",
-        checked: liveSettings.disableRewindJ,
-      },
-      {
-        id: "disableFastForwardL",
-        label: "Fast Forward (l)",
-        checked: liveSettings.disableFastForwardL,
-      },
-      {
-        id: "disablePreviousVideoP",
-        label: "Previous Video (Shift+p)",
-        checked: liveSettings.disablePreviousVideoP,
-      },
-      {
-        id: "disableNextVideoN",
-        label: "Next Video (Shift+n)",
-        checked: liveSettings.disableNextVideoN,
-      },
-      {
-        id: "disableTheatreModeT",
-        label: "Theatre Mode (t)",
-        checked: liveSettings.disableTheatreModeT,
-      },
-      {
-        id: "disableMiniPlayerI",
-        label: "Miniplayer (i)",
-        checked: liveSettings.disableMiniPlayerI,
-      },
-      {
-        id: "disableCloseDialogEsc",
-        label: "Escape (close dialog)",
-        checked: liveSettings.disableCloseDialogEsc,
-      },
-      {
-        id: "disableCaptionsC",
-        label: "Captions (c)",
-        checked: liveSettings.disableCaptionsC,
-      },
-      {
-        id: "disableTextOpacityO",
-        label: "Text Opacity (o)",
-        checked: liveSettings.disableTextOpacityO,
-      },
-      {
-        id: "disableWindowOpacityW",
-        label: "Window Opacity (w)",
-        checked: liveSettings.disableWindowOpacityW,
-      },
-      {
-        id: "disableFontIncrease",
-        label: "Font Size + (+)",
-        checked: liveSettings.disableFontIncrease,
-      },
-      {
-        id: "disableFontDecrease",
-        label: "Font Size - (-)",
-        checked: liveSettings.disableFontDecrease,
-      },
-      {
-        id: "disablePanUpW",
-        label: "Pan Up (w)",
-        checked: liveSettings.disablePanUpW,
-      },
-      {
-        id: "disablePanLeftA",
-        label: "Pan Left (a)",
-        checked: liveSettings.disablePanLeftA,
-      },
-      {
-        id: "disablePanDownS",
-        label: "Pan Down (s)",
-        checked: liveSettings.disablePanDownS,
-      },
-      {
-        id: "disablePanRightD",
-        label: "Pan Right (d)",
-        checked: liveSettings.disablePanRightD,
-      },
-      {
-        id: "disableZoomIn",
-        label: "Zoom In (+ or ])",
-        checked: liveSettings.disableZoomIn,
-      },
-      {
-        id: "disableZoomOut",
-        label: "Zoom Out (- or [)",
-        checked: liveSettings.disableZoomOut,
-      },
-      {
-        id: "disableShiftSlash",
-        label: "Keyboard Shortcuts (Shift+/)",
-        checked: liveSettings.disableShiftSlash,
-      },
-    ];
-
-    const buildRows = (opts, container) => {
-      opts.forEach((opt) => {
-        let row = document.createElement("div");
-        row.className = "yt-hk-row";
-        let label = document.createElement("span");
-        label.textContent = opt.label;
-        let labelSwitch = document.createElement("label");
-        labelSwitch.className = "yt-hk-switch";
-        let input = document.createElement("input");
+    const list = el("div", "yt-hk-list");
+    const current = getSettings();
+    const inputs = [];
+    SETTING_GROUPS.forEach(([title, items]) => {
+      list.appendChild(el("h3", "", title));
+      items.forEach(([id, action, key]) => {
+        const row = el("label", "yt-hk-row");
+        const input = el("input");
         input.type = "checkbox";
-        input.id = opt.id;
-        input.checked = opt.checked;
-        let slider = document.createElement("span");
-        slider.className = "yt-hk-slider";
-        labelSwitch.append(input, slider);
-        row.append(label, labelSwitch);
-        container.appendChild(row);
+        input.id = id;
+        input.checked = current[id];
+        input.onchange = () =>
+          persistSettings({ ...getSettings(), [id]: input.checked });
+        inputs.push(input);
+        row.append(
+          el("span", "yt-hk-action", action),
+          el("kbd", "", key),
+          input,
+        );
+        list.appendChild(row);
       });
-    };
+    });
 
-    buildRows(baseOptions, content);
-
-    const advancedToggle = document.createElement("button");
-    advancedToggle.className = "yt-hk-advanced-toggle";
-    advancedToggle.textContent = "Show more controls";
-
-    const advancedContainer = document.createElement("div");
-    advancedContainer.className = "yt-hk-advanced";
-
-    buildRows(advancedOptions, advancedContainer);
-
-    advancedToggle.onclick = () => {
-      const isOpen = advancedContainer.classList.toggle("open");
-      advancedToggle.textContent = isOpen
-        ? "Hide extra controls"
-        : "Show more controls";
-    };
-
-    content.appendChild(advancedToggle);
-    content.appendChild(advancedContainer);
-    modal.appendChild(content);
-
-    // Footer
-    let footer = document.createElement("div");
-    footer.className = "yt-hk-footer";
-
-    let resetBtn = document.createElement("button");
-    resetBtn.className = "yt-hk-reset-btn";
-    resetBtn.textContent = "Reset to defaults";
-
-    let shortcutsBtn = document.createElement("button");
-    shortcutsBtn.className = "yt-hk-shortcuts-btn";
-    shortcutsBtn.textContent = "Show Keyboard Shortcuts";
-    shortcutsBtn.title = "Open YouTube's keyboard shortcuts help (Shift+?)";
-
-    let footerActions = document.createElement("div");
-    footerActions.className = "yt-hk-footer-actions";
-
-    let saveBtn = document.createElement("button");
-    saveBtn.className = "yt-hk-save-btn";
-    saveBtn.textContent = "Save";
-
-    footer.append(resetBtn, shortcutsBtn, footerActions);
-    footerActions.appendChild(saveBtn);
-    modal.appendChild(footer);
-
-    document.body.append(overlay, modal);
-
-    const close = () => {
-      modal.style.opacity = "0";
-      overlay.style.opacity = "0";
-      setTimeout(() => {
-        modal.remove();
-        overlay.remove();
-      }, 200);
-    };
-    closeIcon.onclick = overlay.onclick = close;
+    const footer = el("div", "yt-hk-footer");
+    const resetBtn = el("button", "yt-hk-btn", "Reset to defaults");
     resetBtn.onclick = () => {
-      resetSettings();
-      resetBtn.textContent = "Reset ✓";
-      setTimeout(() => {
-        resetBtn.textContent = "Reset to defaults";
-      }, 1200);
+      persistSettings(DEFAULT_SETTINGS);
+      inputs.forEach((input) => (input.checked = DEFAULT_SETTINGS[input.id]));
     };
+    const shortcutsBtn = el("button", "yt-hk-btn", "YouTube shortcut list");
     shortcutsBtn.onclick = () => {
-      const evt = new KeyboardEvent("keydown", {
-        key: "?",
-        shiftKey: true,
-        code: "Slash",
-        keyCode: 191,
-        bubbles: true,
-        cancelable: true,
-      });
-      document.dispatchEvent(evt);
-      close();
+      closeSettings();
+      document.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "?",
+          shiftKey: true,
+          code: "Slash",
+          keyCode: 191,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
     };
-    saveBtn.onclick = () => {
-      const newSettings = {};
-      [...baseOptions, ...advancedOptions].forEach((opt) => {
-        const el = document.getElementById(opt.id);
-        newSettings[opt.id] = el ? el.checked : DEFAULT_SETTINGS[opt.id];
-      });
+    footer.append(resetBtn, shortcutsBtn);
 
-      const mergedSettings = persistSettings({
-        ...liveSettings,
-        ...newSettings,
-      });
-      settings = mergedSettings;
-
-      saveBtn.textContent = "Saved!";
-      saveBtn.style.backgroundColor = "#00cc00";
-
-      setTimeout(() => {
-        saveBtn.textContent = "Save";
-        saveBtn.style.backgroundColor = "";
-      }, 1000);
-
-      setTimeout(close, 500);
-    };
-
-    requestAnimationFrame(() => {
-      modal.style.opacity = "1";
-      overlay.style.opacity = "1";
-    });
+    panel.append(header, list, footer);
+    document.body.append(overlay, panel);
+    closeBtn.focus();
   }
 
-  // --- 3. INJECTION: ACTIONS BAR BUTTON (BELOW VIDEO) ---
+  // --- 3. BUTTON IN THE ACTIONS BAR (BELOW VIDEO) ---
 
-  // Resolves with the first matching element once it appears under root, or null on timeout.
-  function waitForElement(selector, root, timeoutMs) {
-    return new Promise((resolve) => {
-      const found = root.querySelector(selector);
-      if (found) return resolve(found);
-      let done = false;
-      const obs = new MutationObserver(() => {
-        const el = root.querySelector(selector);
-        if (el && !done) {
-          done = true;
-          obs.disconnect();
-          resolve(el);
-        }
-      });
-      obs.observe(root, { childList: true, subtree: true });
-      setTimeout(() => {
-        if (!done) {
-          done = true;
-          obs.disconnect();
-          resolve(null);
-        }
-      }, timeoutMs);
-    });
-  }
-
-  function injectActionButton(actionsContainer) {
-    if (document.getElementById("yt-hk-action-btn")) return;
-    if (!actionsContainer || !actionsContainer.isConnected) return;
-
-    const wrapper = document.createElement("div");
+  function createButton() {
+    const wrapper = el("div");
     wrapper.id = "yt-hk-action-btn";
-    wrapper.style.display = "flex";
-    wrapper.style.alignItems = "center";
-    wrapper.style.marginLeft = "8px";
 
-    const btn = document.createElement("button");
-    btn.className = "yt-hk-native-pill-btn";
-    btn.setAttribute("aria-label", "Hotkey Settings");
+    const btn = el("button", "yt-hk-pill");
+    btn.title = "Choose which keys YouTube ignores";
+    btn.setAttribute("aria-label", "Hotkeys");
+    btn.onclick = openSettings;
 
-    const iconSpan = document.createElement("span");
-    iconSpan.className = "yt-hk-icon-wrapper";
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("height", "24");
     svg.setAttribute("viewBox", "0 0 24 24");
-    svg.setAttribute("width", "24");
-    svg.style.fill = "currentColor";
-
+    svg.setAttribute("aria-hidden", "true");
     const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
     path.setAttribute(
       "d",
       "M20,5H4C2.9,5,2,5.9,2,7v10c0,1.1,0.9,2,2,2h16c1.1,0,2-0.9,2-2V7C22,5.9,21.1,5,20,5z M11,8h2v2h-2V8z M11,11h2v2h-2V11z M8,8h2v2H8V8z M8,11h2v2H8V11z M7,13H5v-2h2V13z M7,10H5V8h2V10z M16,17H8v-2h8V17z M16,13h-2v-2h2V13z M16,10h-2V8h2V10z M19,13h-2v-2h2V13z M19,10h-2V8h2V10z",
     );
     svg.appendChild(path);
-    iconSpan.appendChild(svg);
 
-    const textSpan = document.createElement("span");
-    textSpan.textContent = "Hotkeys";
-    textSpan.style.marginLeft = "6px";
-    textSpan.style.fontWeight = "500";
-    textSpan.style.fontFamily = "Roboto, Arial, sans-serif";
-    textSpan.style.fontSize = "14px";
-
-    btn.append(iconSpan, textSpan);
-    btn.onclick = openSettings;
+    btn.append(svg, el("span", "", "Hotkeys"));
     wrapper.appendChild(btn);
-
-    actionsContainer.appendChild(wrapper);
+    return wrapper;
   }
 
-  // Current watch layout: the actions row (like/share/…) lives inside
-  // ytd-watch-metadata > #actions > ytd-menu-renderer. Older layouts used
-  // #menu-top-level-buttons, kept as a fallback.
-  const ACTIONS_CONTAINER_SELECTOR = [
-    "#actions ytd-menu-renderer #top-level-buttons-computed",
-    "#actions ytd-menu-renderer #flexible-item-buttons",
-    "#actions ytd-menu-renderer #menu-top-level-buttons",
-  ].join(", ");
+  // Safe to call at any time: adds, moves or keeps the button as needed.
+  // The button sits beside YouTube's menu, not inside its button lists:
+  // YouTube hides and removes unknown children of those lists on every video.
+  function ensureButton() {
+    const existing = document.getElementById("yt-hk-action-btn");
+    if (window.location.pathname !== "/watch") return;
+    // offsetParent is null when YouTube has hidden the row it sits in.
+    if (existing && existing.offsetParent) return;
 
-  async function tryInjectButton() {
-    if (!window.location.pathname.startsWith("/watch")) return;
-    if (document.getElementById("yt-hk-action-btn")) return;
-
-    const metadata = await waitForElement("ytd-watch-metadata", document, 20000);
-    if (!metadata || document.getElementById("yt-hk-action-btn")) return;
-
-    const container = await waitForElement(
-      ACTIONS_CONTAINER_SELECTOR,
-      metadata,
-      15000
-    );
-    if (!container || document.getElementById("yt-hk-action-btn")) return;
-
-    injectActionButton(container);
+    const row = [
+      ...document.querySelectorAll("ytd-watch-metadata #actions-inner"),
+    ].find((node) => !node.closest("[hidden]"));
+    if (row && existing?.parentElement !== row) {
+      row.appendChild(existing || createButton());
+    }
   }
 
-  function removeActionButton() {
-    document.getElementById("yt-hk-action-btn")?.remove();
-  }
-
-  // --- 4. NAVIGATION & INITIAL INJECTION ---
-
-  // SPA navigation: clear old button immediately, inject after navigation completes
-  document.addEventListener("yt-navigate-start", removeActionButton);
-  document.addEventListener("yt-navigate-finish", tryInjectButton);
-  document.addEventListener("yt-page-data-updated", () => {
-    if (!document.getElementById("yt-hk-action-btn")) tryInjectButton();
-  });
-
-  // Initial injection for direct page loads to /watch
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () =>
-      setTimeout(tryInjectButton, 100)
-    );
-  } else {
-    setTimeout(tryInjectButton, 100);
-  }
+  // --- 4. KEEP THE BUTTON IN PLACE ---
+  // YouTube renders the page piece by piece and can redraw the actions row at
+  // any time, so watch the DOM instead of relying on navigation events.
+  let checkQueued = false;
+  new MutationObserver(() => {
+    if (checkQueued) return;
+    checkQueued = true;
+    setTimeout(() => {
+      checkQueued = false;
+      ensureButton();
+    }, 100);
+  }).observe(document.documentElement, { childList: true, subtree: true });
+  ensureButton();
 
   // Fallback Tampermonkey Menu
   GM_registerMenuCommand("YouTube Hotkey Settings", openSettings);
 
   // --- 5. STYLES ---
   GM_addStyle(`
-        /* Modal Styles */
-        .yt-hk-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); z-index: 9999; opacity: 0; transition: opacity 0.2s; }
-        .yt-hk-modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 420px; background: #212121; color: #eee; border-radius: 12px; z-index: 10000; font-family: 'Roboto', sans-serif; box-shadow: 0 12px 24px rgba(0,0,0,0.6); border: 1px solid #333; opacity: 0; transition: opacity 0.2s; }
-        .yt-hk-header { padding: 16px 20px; border-bottom: 1px solid #3d3d3d; display: flex; justify-content: space-between; align-items: center; }
-        .yt-hk-header h2 { margin: 0; font-size: 18px; font-weight: 500; color: #fff; }
-        .yt-hk-close { cursor: pointer; font-size: 28px; color: #aaa; }
-        .yt-hk-close:hover { color: #fff; }
-        .yt-hk-content { padding: 10px 0; max-height: 60vh; overflow-y: auto; overflow-x: hidden; }
-        .yt-hk-row { padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2a2a2a; font-size: 15px; }
-        .yt-hk-row:hover { background: #2a2a2a; }
-        .yt-hk-switch { position: relative; width: 40px; height: 20px; display: inline-block; }
-        .yt-hk-switch input { opacity: 0; width: 0; height: 0; }
-        .yt-hk-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #4d4d4d; transition: .3s; border-radius: 20px; }
-        .yt-hk-slider:before { position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px; background-color: white; transition: .3s; border-radius: 50%; }
-        input:checked + .yt-hk-slider { background-color: #ff0033; }
-        input:checked + .yt-hk-slider:before { transform: translateX(20px); }
-        .yt-hk-advanced-toggle { width: calc(100% - 40px); margin: 10px 20px; padding: 10px 12px; background: #2a2a2a; border: 1px solid #3d3d3d; color: #eee; border-radius: 8px; cursor: pointer; text-align: left; }
-        .yt-hk-advanced-toggle:hover { background: #333; }
-        .yt-hk-advanced { display: none; padding-top: 6px; }
-        .yt-hk-advanced.open { display: block; }
-        .yt-hk-footer { padding: 12px 20px; border-top: 1px solid #3d3d3d; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-        .yt-hk-footer-actions { display: flex; gap: 10px; }
-        .yt-hk-save-btn { background: #ff0033; border: none; padding: 10px 18px; color: #fff; font-weight: 500; border-radius: 8px; cursor: pointer; text-transform: uppercase; font-size: 15px; transition: background-color 0.2s; }
-        .yt-hk-save-btn:hover { background: #CC0000; }
-        .yt-hk-reset-btn { background: transparent; border: 1px solid #555; color: #eee; padding: 9px 14px; border-radius: 8px; cursor: pointer; font-size: 14px; transition: all 0.2s; }
-        .yt-hk-reset-btn:hover { background: #2a2a2a; border-color: #777; }
-        .yt-hk-shortcuts-btn { background: #2a2a2a; border: 1px solid #444; color: #eee; padding: 9px 14px; border-radius: 8px; cursor: pointer; font-size: 14px; transition: all 0.2s; white-space: nowrap; }
-        .yt-hk-shortcuts-btn:hover { background: #333; border-color: #666; }
+    ytd-watch-metadata #actions-inner { display: flex; flex-direction: row !important; justify-content: flex-end; align-items: center; }
+    #yt-hk-action-btn { flex-shrink: 0; display: flex; align-items: center; margin-left: 8px; }
+    .yt-hk-pill { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 16px 0 12px; border: none; border-radius: 18px; cursor: pointer; white-space: nowrap; font: 500 14px/36px Roboto, Arial, sans-serif; background: var(--yt-spec-badge-chip-background, rgba(128,128,128,.15)); color: var(--yt-spec-text-primary, #0f0f0f); }
+    .yt-hk-pill:hover { background: var(--yt-spec-button-chip-background-hover, rgba(128,128,128,.3)); }
+    .yt-hk-pill svg { width: 24px; height: 24px; fill: currentColor; }
+    @media (max-width: 1015px) { .yt-hk-pill { width: 36px; padding: 0; justify-content: center; } .yt-hk-pill span { display: none; } }
 
-        /* NATIVE BUTTON STYLES (MATCHING SHARE BUTTON) */
-        .yt-hk-native-pill-btn {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            height: 36px;
-            padding: 0 16px;
-            border-radius: 18px;
-            border: none;
-            cursor: pointer;
-
-            /* The magic variables that make it match Light/Dark mode automatically */
-            background-color: var(--yt-spec-badge-chip-background, rgba(255, 255, 255, 0.1));
-            color: var(--yt-spec-text-primary, #fff);
-
-            transition: background-color 0.2s;
-        }
-
-        .yt-hk-native-pill-btn:hover {
-            background-color: var(--yt-spec-brand-button-background-hover, rgba(255, 255, 255, 0.2));
-        }
-
-        .yt-hk-icon-wrapper {
-            display: flex;
-            align-items: center;
-            width: 24px;
-            height: 24px;
-        }
-    `);
+    #yt-hk-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 9998; }
+    #yt-hk-panel { --bg: #fff; --fg: #0f0f0f; --muted: #606060; --line: #e5e5e5; --hover: #f2f2f2; --off: #ccc;
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); z-index: 9999; display: flex; flex-direction: column; width: min(440px, calc(100vw - 32px)); max-height: min(640px, calc(100vh - 32px)); overflow: hidden; border-radius: 16px; background: var(--bg); color: var(--fg); font: 14px/1.4 Roboto, Arial, sans-serif; box-shadow: 0 16px 48px rgba(0,0,0,.4); animation: yt-hk-in .16s ease-out; }
+    html[dark] #yt-hk-panel { --bg: #212121; --fg: #f1f1f1; --muted: #aaa; --line: #383838; --hover: #2c2c2c; --off: #555; }
+    @keyframes yt-hk-in { from { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { #yt-hk-panel { animation: none; } }
+    #yt-hk-panel h2 { margin: 0; font-size: 18px; font-weight: 600; }
+    #yt-hk-panel p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+    #yt-hk-panel h3 { margin: 0; padding: 16px 20px 6px; color: var(--muted); font-size: 12px; font-weight: 600; }
+    .yt-hk-header { display: flex; justify-content: space-between; align-items: flex-start; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+    .yt-hk-close { border: none; background: none; color: var(--muted); font-size: 16px; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; }
+    .yt-hk-close:hover { background: var(--hover); color: var(--fg); }
+    .yt-hk-list { overflow-y: auto; overscroll-behavior: contain; padding-bottom: 8px; }
+    .yt-hk-row { display: flex; align-items: center; gap: 12px; padding: 8px 20px; cursor: pointer; }
+    .yt-hk-row:hover { background: var(--hover); }
+    .yt-hk-action { flex: 1; }
+    #yt-hk-panel kbd { padding: 2px 8px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; color: var(--muted); font: 12px/1.4 Roboto, Arial, sans-serif; white-space: nowrap; }
+    .yt-hk-row input { appearance: none; position: relative; flex-shrink: 0; width: 36px; height: 20px; margin: 0; border-radius: 10px; background: var(--off); cursor: pointer; transition: background .2s; }
+    .yt-hk-row input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .2s; }
+    .yt-hk-row input:checked { background: #e60030; }
+    .yt-hk-row input:checked::after { transform: translateX(16px); }
+    #yt-hk-panel :focus-visible { outline: 2px solid #3ea6ff; outline-offset: 2px; }
+    .yt-hk-footer { display: flex; justify-content: space-between; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--line); }
+    .yt-hk-btn { padding: 8px 14px; border: 1px solid var(--line); border-radius: 18px; background: none; color: var(--fg); font: 500 13px Roboto, Arial, sans-serif; cursor: pointer; }
+    .yt-hk-btn:hover { background: var(--hover); }
+  `);
 })();

@@ -12,33 +12,13 @@
 //   works without modification. GM_setValue("hotkeySettings", settings) writes
 //   back as flat keys, keeping the popup/options page in sync.
 //
-// First-load fix:
-//   YouTube fires yt-navigate-finish / yt-page-data-updated during the
-//   chrome.storage.sync.get() call, before our listeners are registered.
-//   We track missed events with _earlyNavPending and process them the moment
-//   storage is ready. tryInjectButton is a function declaration in the appended
-//   userscript core, so it is hoisted into this IIFE scope and available here.
-
 /* global chrome */
 
 (async function () {
   "use strict";
 
   // ---------------------------------------------------------------------------
-  // Phase 1 (synchronous) — capture SPA navigation events that fire while
-  // storage is loading, so we never miss the first-load injection trigger.
-  // ---------------------------------------------------------------------------
-  let _earlyNavPending = false;
-
-  function _earlyNavHandler() {
-    _earlyNavPending = true;
-  }
-
-  document.addEventListener("yt-navigate-finish", _earlyNavHandler);
-  document.addEventListener("yt-page-data-updated", _earlyNavHandler);
-
-  // ---------------------------------------------------------------------------
-  // Phase 2 — load all settings up-front so GM_getValue stays synchronous.
+  // Load all settings up-front so GM_getValue stays synchronous.
   // ---------------------------------------------------------------------------
   const _store = await new Promise((resolve) =>
     chrome.storage.sync.get(null, (r) => resolve(r || {}))
@@ -118,19 +98,6 @@
   };
 
   /* eslint-enable no-unused-vars */
-
-  // ---------------------------------------------------------------------------
-  // Phase 3 — storage is ready.  Remove early handlers and process any
-  // navigation event that fired while we were loading.
-  // tryInjectButton is declared in the appended userscript core and is hoisted
-  // into this IIFE scope, so it is safe to call here.
-  // ---------------------------------------------------------------------------
-  document.removeEventListener("yt-navigate-finish", _earlyNavHandler);
-  document.removeEventListener("yt-page-data-updated", _earlyNavHandler);
-
-  if (_earlyNavPending && window.location.pathname.startsWith("/watch")) {
-    tryInjectButton();
-  }
 
   // ---------------------------------------------------------------------------
   // Userscript core — injected below by scripts/build.js

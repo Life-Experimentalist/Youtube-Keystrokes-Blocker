@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [5.2.0] - 2026-12-14
+
+### Fixed
+- The Hotkeys button no longer disappears while the next video loads. It stays in place between videos and is put back if YouTube redraws the actions row.
+- Browser shortcuts such as Ctrl+F, Ctrl+1 and Alt+Left are no longer swallowed by the matching single-key toggles.
+
+### Changed
+- Redesigned the in-page panel, toolbar popup and options page: grouped by purpose, key caps, light and dark themes, keyboard focus and Escape support.
+- Toggles save immediately; the Save button is gone. Popup and options page have a search box.
+- The setting list now has one source (the userscript); the build generates the copy used by the extension pages.
+
+---
+
 ## [5.1.0] - 2026-08-31
 
 Renamed. The extension is now **Keystrokes Blocker for YouTube**. Includes
@@ -320,6 +333,18 @@ on-page button are identical to 5.0.1.
 ---
 
 ## [Unreleased]()
+
+
+## [5.2.0] - 2026-12-14
+
+### Added
+-
+
+### Changed
+-
+
+### Fixed
+-
 
 ### Planned Features
 - [ ] Hotkey profiles (save/load multiple configurations)

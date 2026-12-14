@@ -3,118 +3,34 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Keystrokes Blocker for YouTube — Settings</title>
+    <title>Keystrokes Blocker for YouTube: Settings</title>
+    <link rel="stylesheet" href="../ui/ui.css" />
     <link rel="stylesheet" href="options.css" />
   </head>
   <body>
-    <div class="page">
-      <header class="page-header">
-        <div class="header-inner">
-          <div class="title-row">
-            <svg
-              class="logo"
-              viewBox="0 0 24 24"
-              width="28"
-              height="28"
-              fill="currentColor"
-            >
-              <path
-                d="M20,5H4C2.9,5,2,5.9,2,7v10c0,1.1,0.9,2,2,2h16c1.1,0,2-0.9,2-2V7C22,5.9,21.1,5,20,5z M11,8h2v2h-2V8z M11,11h2v2h-2V11z M8,8h2v2H8V8z M8,11h2v2H8V11z M7,13H5v-2h2V13z M7,10H5V8h2V10z M16,17H8v-2h8V17z M16,13h-2v-2h2V13z M16,10h-2V8h2V10z M19,13h-2v-2h2V13z M19,10h-2V8h2V10z"
-              />
-            </svg>
-            <div>
-              <h1>Keystrokes Blocker for YouTube</h1>
-              <p class="subtitle">
-                Fine-grained control over YouTube keyboard shortcuts
-              </p>
-            </div>
-          </div>
-          <span class="version" id="version"></span>
-        </div>
-      </header>
-
-      <main class="content">
-        <div class="status-bar" id="status-bar"></div>
-
-        <section class="card">
-          <h2 class="card-title">Basic Controls</h2>
-          <p class="card-desc">
-            Commonly toggled shortcuts. These affect normal video watching.
-          </p>
-          <div class="rows" id="base-rows"></div>
-        </section>
-
-        <section class="card">
-          <h2 class="card-title">Playback &amp; Navigation</h2>
-          <p class="card-desc">
-            Playback speed, frame control, and video navigation shortcuts.
-          </p>
-          <div class="rows" id="playback-rows"></div>
-        </section>
-
-        <section class="card">
-          <h2 class="card-title">Captions &amp; Accessibility</h2>
-          <p class="card-desc">
-            Subtitle, caption display, and accessibility-related shortcuts.
-          </p>
-          <div class="rows" id="captions-rows"></div>
-        </section>
-
-        <section class="card">
-          <h2 class="card-title">View Modes &amp; UI</h2>
-          <p class="card-desc">
-            Fullscreen, theatre mode, miniplayer, and dialog controls.
-          </p>
-          <div class="rows" id="view-rows"></div>
-        </section>
-
-        <section class="card">
-          <h2 class="card-title">Spherical / 360° Video</h2>
-          <p class="card-desc">
-            Pan and zoom controls for 360° and spherical video content.
-          </p>
-          <div class="rows" id="spherical-rows"></div>
-        </section>
-
-        <div class="actions">
-          <button class="btn btn-reset" id="reset-btn">
-            Reset to Defaults
-          </button>
-          <button class="btn btn-save" id="save-btn">Save Settings</button>
-        </div>
-      </main>
-
-      <footer class="page-footer">
-        <span
-          >Keystrokes Blocker for YouTube by
-          <a href="https://vkrishna04.me" target="_blank" rel="noopener"
-            >VKrishna04</a
-          >
-          &middot;
-          <a
-            href="https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker"
-            target="_blank"
-            rel="noopener"
-            >GitHub</a
-          >
-          &middot;
-          <a
-            href="https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/issues"
-            target="_blank"
-            rel="noopener"
-            >Report Issue</a
-          >
-          &middot;
-          <a
-            href="https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/blob/main/docs/PRIVACY.md"
-            target="_blank"
-            rel="noopener"
-            >Privacy</a
-          >
-        </span>
-      </footer>
+    <header>
+      <svg class="logo" viewBox="0 0 24 24" width="32" height="32" fill="currentColor" aria-hidden="true"><path d="M20,5H4C2.9,5,2,5.9,2,7v10c0,1.1,0.9,2,2,2h16c1.1,0,2-0.9,2-2V7C22,5.9,21.1,5,20,5z M11,8h2v2h-2V8z M11,11h2v2h-2V11z M8,8h2v2H8V8z M8,11h2v2H8V11z M7,13H5v-2h2V13z M7,10H5V8h2V10z M16,17H8v-2h8V17z M16,13h-2v-2h2V13z M16,10h-2V8h2V10z M19,13h-2v-2h2V13z M19,10h-2V8h2V10z" /></svg>
+      <div class="title">
+        <h1>Keystrokes Blocker for YouTube</h1>
+        <p class="muted">Switch a key on to stop YouTube reacting to it. Changes save as you make them.</p>
+      </div>
+      <span class="version" id="version"></span>
+    </header>
+    <div class="toolbar">
+      <p class="muted" id="count"></p>
+      <button class="btn" id="reset">Reset to defaults</button>
     </div>
-
-    <script src="options.js"></script>
+    <input class="search" id="search" type="search" placeholder="Search by action or key" aria-label="Search keys" />
+    <main id="groups"></main>
+    <p class="muted empty" id="empty" hidden>No key matches that search.</p>
+    <p class="status" id="status" role="alert"></p>
+    <footer class="muted">
+      By <a href="https://vkrishna04.me" target="_blank" rel="noopener">VKrishna04</a> &middot;
+      <a href="https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker" target="_blank" rel="noopener">GitHub</a> &middot;
+      <a href="https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/issues" target="_blank" rel="noopener">Report an issue</a> &middot;
+      <a href="https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/blob/main/docs/PRIVACY.md" target="_blank" rel="noopener">Privacy</a>
+    </footer>
+    <script src="../ui/settings.js"></script>
+    <script src="../ui/ui.js"></script>
   </body>
 </html>

@@ -4,7 +4,7 @@
 
 Block distracting YouTube keyboard shortcuts while keeping the ones you need — available as a **native browser extension** and a **userscript**.
 
-[![Version](https://img.shields.io/badge/version-5.1.0-brightgreen?style=flat-square)](https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/releases/latest)
+[![Version](https://img.shields.io/badge/version-5.2.0-brightgreen?style=flat-square)](https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/releases/latest)
 [![GitHub Stars](https://img.shields.io/github/stars/Life-Experimentalist/Youtube-Keystrokes-Blocker?style=flat-square&logo=github)](https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/stargazers)
 [![GitHub Issues](https://img.shields.io/github/issues/Life-Experimentalist/Youtube-Keystrokes-Blocker?style=flat-square)](https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/issues)
 [![GitHub Last Commit](https://img.shields.io/github/last-commit/Life-Experimentalist/Youtube-Keystrokes-Blocker?style=flat-square)](https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/commits/main)
@@ -140,7 +140,6 @@ Youtube-Keystrokes-Blocker/
 ├── src/
 │   ├── gm-shims.js               # Extension shim layer — assembles into content.js
 │   ├── content.js                # Generated — do not edit directly
-│   ├── content.css               # Styles injected by the content script
 │   ├── background.js             # MV3 service worker (seeds default settings)
 │   ├── manifests/
 │   │   ├── manifest.chrome.json  # Chrome / Edge manifest

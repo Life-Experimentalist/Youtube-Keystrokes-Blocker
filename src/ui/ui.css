@@ -1,0 +1,134 @@
+/* Shared by the popup and the options page */
+:root {
+  color-scheme: light dark;
+  --bg: #fff;
+  --surface: #fff;
+  --fg: #0f0f0f;
+  --muted: #606060;
+  --line: #e5e5e5;
+  --hover: #f2f2f2;
+  --off: #ccc;
+  --accent: #e60030;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f0f0f;
+    --surface: #212121;
+    --fg: #f1f1f1;
+    --muted: #aaa;
+    --line: #383838;
+    --hover: #2c2c2c;
+    --off: #555;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 14px/1.4 Roboto, "Segoe UI", Arial, sans-serif;
+}
+.logo {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.muted,
+.version {
+  color: var(--muted);
+  font-size: 12px;
+}
+a {
+  color: inherit;
+}
+
+.search {
+  width: 100%;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+}
+
+.group h2 {
+  padding: 14px 16px 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+.row:hover {
+  background: var(--hover);
+}
+.row span {
+  flex: 1;
+}
+kbd {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  color: var(--muted);
+  font: 12px/1.4 Roboto, "Segoe UI", Arial, sans-serif;
+  white-space: nowrap;
+}
+
+.row input {
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 36px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--off);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.row input::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s;
+}
+.row input:checked {
+  background: var(--accent);
+}
+.row input:checked::after {
+  transform: translateX(16px);
+}
+:focus-visible {
+  outline: 2px solid #3ea6ff;
+  outline-offset: 2px;
+}
+
+.btn {
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: none;
+  color: var(--fg);
+  font: 500 13px Roboto, "Segoe UI", Arial, sans-serif;
+  cursor: pointer;
+}
+.btn:hover {
+  background: var(--hover);
+}
+[hidden] {
+  display: none !important;
+}

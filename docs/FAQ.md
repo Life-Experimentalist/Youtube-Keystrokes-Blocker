@@ -70,7 +70,7 @@ Yes, if you are signed into Chrome/Edge sync or Firefox Sync. Settings are store
 
 ### Settings don't save
 
-The popup and options page save immediately when you click Save. The in-page modal also has an explicit Save button. If settings still don't persist, check the extension has the `storage` permission and is not blocked by a browser policy.
+Changes save as soon as you flip a switch. If settings still don't persist, check the extension has the `storage` permission and is not blocked by a browser policy.
 
 To inspect current storage in the browser console on a YouTube tab:
 ```js
@@ -79,7 +79,7 @@ chrome.storage.sync.get(null, console.log)
 
 ### Hotkeys still work after I enabled the toggle
 
-Click Save if you're using the in-page modal — changes are not live until saved. The popup and options page save on click.
+Changes save as soon as you flip a switch. Refresh the YouTube tab if one does not take effect.
 
 ### Keyboard icon doesn't appear
 

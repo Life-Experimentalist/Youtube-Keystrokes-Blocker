@@ -7,7 +7,7 @@
 1. Install the extension or userscript — see [INSTALLATION.md](INSTALLATION.md)
 2. Open any YouTube video
 3. Click the **Hotkeys** button (⌨) in the actions bar below the video
-4. Toggle switches on or off, then click **Save**
+4. Toggle switches on or off. Changes save immediately
 
 ---
 
@@ -165,13 +165,13 @@ Click the **Reset to defaults** button in the in-page modal, or the **Reset** bu
 ## Troubleshooting
 
 **A key is still working even though the toggle is ON**
-Make sure you clicked **Save**. Changes in the in-page modal are not live until saved. Changes in the popup and options page save immediately when you click the Save button.
+Changes save as soon as you flip a switch. If the key still works, refresh the YouTube tab.
 
 **The Hotkeys button didn't appear when I opened a video**
 This is fixed in v5.0.0. If it still happens: check you are on a `/watch` page, wait for the page to fully load, and confirm the extension is enabled.
 
 **The popup shows different settings from the in-page modal**
-This shouldn't happen in v5.0.0+. If it does, click Save in whichever panel has your intended settings to sync the state.
+This shouldn't happen in v5.0.0+. If it does, refresh the YouTube tab.
 
 **Nothing is working on YouTube**
 Check the extension is enabled in your browser's extension manager and that it has permission to run on `youtube.com`. Try refreshing the YouTube tab.
