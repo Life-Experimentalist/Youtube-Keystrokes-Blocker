@@ -75,3 +75,27 @@ git push && git push --tags
 ```
 
 GitHub Actions takes it from there.
+
+## Publishing to the Chrome Web Store automatically
+
+Pushing a `v*` tag uploads the Chrome zip and submits it for review, once this one-time setup is done:
+
+1. Register at the [developer dashboard](https://chrome.google.com/webstore/devconsole) (one-time fee) and turn on 2-step verification.
+2. Upload the first version by hand and fill in the Store listing and Privacy tabs (copy is in `STORE_LISTINGS.md`). The API cannot create a new item.
+3. In [Google Cloud Console](https://console.cloud.google.com/), enable the **Chrome Web Store API**, create a service account and download a JSON key for it.
+4. In the developer dashboard under **Account**, add the service account's email.
+5. Add to the GitHub repository:
+
+```powershell
+Get-Content key.json -Raw | gh secret set CWS_SERVICE_ACCOUNT
+```
+
+```powershell
+gh variable set CWS_PUBLISHER_ID --body "<publisher id from the dashboard>"
+```
+
+```powershell
+gh variable set CWS_EXTENSION_ID --body "<32 character item id>"
+```
+
+Delete `key.json` afterwards. Without the secret the step is skipped. Each upload needs a higher manifest version than the last.

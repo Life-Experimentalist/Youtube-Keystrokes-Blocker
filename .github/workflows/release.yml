@@ -12,6 +12,8 @@ jobs:
   build-and-release:
     name: Build & Publish GitHub Release
     runs-on: ubuntu-latest
+    env:
+      CWS_SERVICE_ACCOUNT: ${{ secrets.CWS_SERVICE_ACCOUNT }}
 
     steps:
       - name: Checkout repository
@@ -50,3 +52,10 @@ jobs:
             release/${{ steps.version.outputs.VERSION }}/*.user.js
           generate_release_notes: true
           fail_on_unmatched_files: true
+
+      - name: Publish to Chrome Web Store
+        if: env.CWS_SERVICE_ACCOUNT != ''
+        env:
+          CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
+          CWS_EXTENSION_ID: ${{ vars.CWS_EXTENSION_ID }}
+        run: node scripts/publish-cws.js "release/${{ steps.version.outputs.VERSION }}/youtube-hotkeys-blocker-v${{ steps.version.outputs.VERSION }}-chrome.zip"
