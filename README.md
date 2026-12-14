@@ -262,3 +262,5 @@ If you find this useful, please [star the repository](https://github.com/Life-Ex
 ---
 
 Built by [Krishna GSVV](https://vkrishna04.me). Project page: [vkrishna04.me/projects/youtube-keystrokes-blocker](https://vkrishna04.me/projects/youtube-keystrokes-blocker).
+
+More projects: https://vkrishna04.me/projects
