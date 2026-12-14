@@ -2,7 +2,7 @@
 
 <img src="src/icons/icon.svg" alt="Keystrokes Blocker for YouTube Logo" width="128" height="128" align="right">
 
-Block distracting YouTube keyboard shortcuts while keeping the ones you need — available as a **native browser extension** and a **userscript**.
+Disable YouTube keyboard shortcuts one by one: stop number keys skipping the video, M muting it or spacebar pausing it, and keep the hotkeys you need — available as a **native browser extension** and a **userscript**.
 
 [![Version](https://img.shields.io/badge/version-5.2.0-brightgreen?style=flat-square)](https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/releases/latest)
 [![GitHub Stars](https://img.shields.io/github/stars/Life-Experimentalist/Youtube-Keystrokes-Blocker?style=flat-square&logo=github)](https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/stargazers)
@@ -29,7 +29,6 @@ Block distracting YouTube keyboard shortcuts while keeping the ones you need —
 - F — fullscreen, M — mute, K — alternate play/pause
 - J / L — seek ±10 s, T — theatre mode, C — captions, I — miniplayer
 - Shift + < / > — playback speed, Period/Comma — frame-by-frame
-- Home / End — jump to start/end
 
 **Smart text detection** — blocking is automatically suspended when you type in search, comments, or any other input field.
 
@@ -95,24 +94,39 @@ Open any YouTube video. A **Hotkeys** button appears in the actions bar below th
 
 All settings are flat keys in `chrome.storage.sync` (extension) or `GM_setValue` storage (userscript).
 
-| Setting                  | Key                | Default |
-| ------------------------ | ------------------ | ------- |
-| Disable Numbers (0–9)    | `disableNumbers`   | ON      |
-| Disable Spacebar         | `disableSpacebar`  | OFF     |
-| Disable Arrow Keys       | `disableArrowKeys` | OFF     |
-| Disable Ctrl+Left        | `disableCtrlLeft`  | ON      |
-| Disable Ctrl+Right       | `disableCtrlRight` | ON      |
-| Disable F (Fullscreen)   | `disableF`         | OFF     |
-| Disable M (Mute)         | `disableM`         | ON      |
-| Disable K (Play/Pause)   | `disableK`         | OFF     |
-| Disable J (Seek −10s)    | `disableJ`         | OFF     |
-| Disable L (Seek +10s)    | `disableL`         | OFF     |
-| Disable T (Theatre)      | `disableT`         | OFF     |
-| Disable C (Captions)     | `disableC`         | OFF     |
-| Disable I (Mini Player)  | `disableI`         | OFF     |
-| Disable Speed (Shift+<>) | `disableSpeed`     | OFF     |
-| Disable Frame Skip (./,) | `disableFrameSkip` | OFF     |
-| Disable Home/End         | `disableHomeEnd`   | OFF     |
+| Action | Key | Setting | Blocked by default |
+|---|---|---|---|
+| Play / pause | `Space` | `disableSpacebar` | OFF |
+| Play / pause | `K` | `disablePlayPauseK` | OFF |
+| Rewind 10 seconds | `J` | `disableRewindJ` | OFF |
+| Forward 10 seconds | `L` | `disableFastForwardL` | OFF |
+| Seek back / forward | `← →` | `disableHorizontalArrows` | OFF |
+| Jump to a point in the video | `0-9` | `disableNumericKeys` | ON |
+| Previous chapter | `Ctrl ←` | `disableCtrlLeft` | ON |
+| Next chapter | `Ctrl →` | `disableCtrlRight` | ON |
+| Playback speed | `Shift < >` | `disableSpeedControl` | OFF |
+| Frame step | `, .` | `disableFrameSkip` | OFF |
+| Previous video | `Shift P` | `disablePreviousVideoP` | OFF |
+| Next video | `Shift N` | `disableNextVideoN` | OFF |
+| Volume up / down | `↑ ↓` | `disableVerticalArrows` | OFF |
+| Mute | `M` | `disableMKey` | ON |
+| Fullscreen | `F` | `disableFKey` | OFF |
+| Theatre mode | `T` | `disableTheatreModeT` | OFF |
+| Miniplayer | `I` | `disableMiniPlayerI` | OFF |
+| Close dialog | `Esc` | `disableCloseDialogEsc` | OFF |
+| Shortcuts help | `Shift /` | `disableShiftSlash` | OFF |
+| Captions on / off | `C` | `disableCaptionsC` | OFF |
+| Captions | `V` | `disableVKey` | OFF |
+| Text opacity | `O` | `disableTextOpacityO` | OFF |
+| Window opacity | `W` | `disableWindowOpacityW` | OFF |
+| Bigger text | `+` | `disableFontIncrease` | OFF |
+| Smaller text | `-` | `disableFontDecrease` | OFF |
+| Pan up | `W` | `disablePanUpW` | OFF |
+| Pan left | `A` | `disablePanLeftA` | OFF |
+| Pan down | `S` | `disablePanDownS` | OFF |
+| Pan right | `D` | `disablePanRightD` | OFF |
+| Zoom in | `+ ]` | `disableZoomIn` | OFF |
+| Zoom out | `- [` | `disableZoomOut` | OFF |
 
 ---
 

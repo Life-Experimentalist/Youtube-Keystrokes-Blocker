@@ -2,7 +2,7 @@
     "manifest_version": "3.0",
     "name": "Keystrokes Blocker for YouTube",
     "version": "5.2.0",
-    "description": "Control YouTube keyboard shortcuts with fine-grained settings. Block distracting hotkeys while keeping the ones you need.",
+    "description": "Disable YouTube keyboard shortcuts one by one: number keys, spacebar, arrows, M, F and more. Keep the hotkeys you need.",
     "metadata": {
         "id": "youtube-keystrokes-blocker",
         "type": "userscript",

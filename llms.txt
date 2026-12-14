@@ -1,6 +1,6 @@
 # Keystrokes Blocker for YouTube
 
-> Keystrokes Blocker for YouTube lets you turn each YouTube keyboard shortcut on or off individually.
+> Keystrokes Blocker for YouTube lets you disable YouTube keyboard shortcuts one by one (number keys, spacebar, arrows, M, F, K, J, L and more). Free and open source. Press H on YouTube to open its settings.
 
 It comes as a browser extension for Chrome, Firefox and Edge and as a userscript. Blocking pauses by itself while you type in the search box, comments or any other input field. Settings are kept in the browser's synced storage or in the userscript manager, with no external servers and no accounts.
 

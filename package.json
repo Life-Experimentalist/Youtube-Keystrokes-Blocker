@@ -2,7 +2,7 @@
   "name": "youtube-keystrokes-blocker",
   "version": "5.2.0",
   "type": "module",
-  "description": "Control YouTube keyboard shortcuts with fine-grained settings. Block distracting hotkeys while keeping the ones you need.",
+  "description": "Disable YouTube keyboard shortcuts one by one: number keys, spacebar, arrows, M, F and more. Keep the hotkeys you need.",
   "main": "disable-yt-hotkeys.user.js",
   "scripts": {
     "build": "node scripts/build.js",
@@ -23,6 +23,10 @@
   },
   "keywords": [
     "youtube",
+    "disable-youtube-shortcuts",
+    "browser-extension",
+    "chrome-extension",
+    "firefox-addon",
     "userscript",
     "tampermonkey",
     "greasemonkey",
