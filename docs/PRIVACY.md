@@ -1,7 +1,7 @@
 # Privacy Policy
 
 **Keystrokes Blocker for YouTube** — browser extension and userscript
-Last updated: 2026-08-31
+Last updated: 2026-12-15
 
 ## Summary
 
@@ -25,7 +25,8 @@ options page, or by removing the extension.
 
 ## What data is *not* touched
 
-- No browsing history, URLs, or page content is read, logged, or transmitted.
+- No browsing history, URLs or page content is logged, stored or transmitted. On
+  YouTube pages the extension looks at the page layout only to place its button.
 - No video titles, watch history, account details, or cookies are accessed.
 - No keystrokes are recorded. The extension inspects key events only long enough to
   decide whether to stop that single event from reaching YouTube's own handler, and
@@ -52,6 +53,11 @@ any site other than `www.youtube.com`.
 
 Your data is never sold, shared, or transferred to anyone, because none is
 collected. There are no third-party services involved.
+
+## Limited Use
+
+The use of information received by this extension adheres to the Chrome Web Store
+User Data Policy, including the Limited Use requirements.
 
 ## Userscript version
 

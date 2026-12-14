@@ -4,88 +4,112 @@ Product page copy for Chrome Web Store, Firefox AMO, and Edge Add-ons.
 
 ---
 
-## Chrome Web Store
+## Chrome Web Store: fill-in sheet
 
-### Name (max 45 chars)
+Developer dashboard: <https://chrome.google.com/webstore/devconsole>
+
+### Account page (once)
+
+| Field | Value |
+|---|---|
+| Registration fee | one-time (US$5 at last knowledge) |
+| 2-step verification | must be on for the Google account |
+| Publisher name | `VKrishna04` |
+| Contact email | your choice; verify it from the link sent to it. It cannot be changed later |
+| Trader declaration, if asked | non-trader (free hobby project, nothing sold) |
+
+### Package
+
+Upload `build/chrome-store-5.2.0.zip`. For later versions the release workflow uploads it.
+
+### Store listing tab
+
+**Title and summary** come from the manifest; there is nothing to type.
+
+**Description**
+
 ```
-Keystrokes Blocker for YouTube
-```
+Disable YouTube keyboard shortcuts one by one.
 
-### Short Description (max 132 chars)
-```
-Block distracting YouTube keyboard shortcuts individually. Disable only the hotkeys you don't want — keep the ones you need.
-```
+Hit a number key and the video jumps. Press M and it goes silent. Keystrokes Blocker for YouTube lets you switch off each shortcut you keep pressing by accident and keep the rest.
 
-### Detailed Description
+WHAT YOU CAN BLOCK
+• Number keys 0-9 (jump to a point in the video)
+• Spacebar and K (play / pause)
+• J and L, left and right arrows (seek)
+• Up and down arrows (volume)
+• Ctrl + Left / Right (chapters)
+• M (mute), F (fullscreen), T (theatre mode), I (miniplayer)
+• C (captions), caption text settings, Shift + < > (speed), comma and period (frame step)
+• Shift + N / P (next and previous video)
+• 360 degree video pan and zoom keys
 
-```
-Take full control of YouTube's keyboard shortcuts.
+Blocked from the start: number keys, M, Ctrl + Left and Ctrl + Right. Everything else is your choice.
 
-Keystrokes Blocker for YouTube lets you individually enable or disable each of YouTube's hotkeys. Accidentally triggering shortcuts while scrolling or chatting? Block only the ones that cause problems — keep the rest working exactly as you expect.
+HOW TO USE IT
+• On a video page press H, or click the Hotkeys button under the video
+• Or click the toolbar icon (Alt+Shift+H, Cmd+Shift+H on Mac)
+• Changes apply immediately
 
-── KEY FEATURES ──
+Blocking pauses while you type in search, comments or chat.
 
-✅ 30+ independent hotkey toggles — control each key individually
-✅ Settings open instantly with Alt+Shift+H or via the toolbar icon
-✅ Smart input detection — won't block keys while typing in search, comments, or chat
-✅ Settings persist across YouTube's SPA navigation
-✅ Zero data collection — all settings stored locally in your browser
-✅ Fully open-source on GitHub
+PRIVACY
+No data is collected or sent anywhere. Your settings are saved in your browser. The extension runs only on www.youtube.com.
 
-── HOTKEYS YOU CAN CONTROL ──
+Open source: https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker
 
-• Numbers (0–9) — Jump to video position
-• Spacebar — Play/Pause
-• Arrow Keys — Timeline and volume navigation
-• Ctrl + Left/Right — Chapter navigation
-• F — Fullscreen toggle
-• M — Mute/Unmute
-• K — Play/Pause (alternative)
-• J / L — Seek ±10 seconds
-• T — Theatre mode toggle
-• C — Captions toggle
-• I — Mini player toggle
-• Shift + < / > — Playback speed
-• Period / Comma — Frame-by-frame navigation
-• Home / End — Jump to start/end
-
-── KEYBOARD SHORTCUT ──
-
-Press Alt+Shift+H (Windows/Linux) or Cmd+Shift+H (Mac) on any YouTube page to instantly open the settings popup.
-
-── PRIVACY ──
-
-This extension only runs on youtube.com. It collects absolutely no data. All settings are stored locally using chrome.storage.sync and never leave your device.
-
-── PERMISSIONS ──
-
-• storage — save your hotkey preferences locally
-• www.youtube.com — the extension's code runs only on YouTube pages and nowhere else
-
-── OPEN SOURCE ──
-
-Full source code: https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker
-
-Also available as a userscript for Tampermonkey/Violentmonkey:
-https://greasyfork.org/en/scripts/563265-disable-youtube-hotkeys-with-modern-settings-page
+This is an independent project, not affiliated with or endorsed by YouTube or Google. YouTube is a trademark of Google LLC.
 ```
 
-### Category
-`Productivity`
+| Field | Value |
+|---|---|
+| Category | Productivity (Tools, if shown as a sub-category) |
+| Language | English |
+| Store icon | `docs/store/icon128.png` |
+| Screenshots | `docs/store/screenshot-1-youtube-panel.png`, `screenshot-2-all-settings.png`, `screenshot-3-popup.png` |
+| Small promo tile | `docs/store/promo-440x280.png` |
+| Marquee tile, video | leave empty |
+| Official URL | `yt-hotkeys.vkrishna04.me`, only selectable after verifying it in Search Console |
+| Homepage URL | `https://yt-hotkeys.vkrishna04.me/` |
+| Support URL | `https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/issues` |
+| Mature content | off |
 
-### Language
-`English`
+### Privacy tab
 
-### Tags / Keywords
+**Single purpose**
+
 ```
-youtube, youtube shortcuts, keyboard shortcuts, hotkeys, youtube hotkeys, keyboard blocker, youtube customizer, hotkey disable, youtube productivity
+Lets the user block selected YouTube keyboard shortcuts so they are not triggered by accident.
 ```
 
-### Developer Website
-`https://yt-hotkeys.vkrishna04.me/`
+**storage justification**
 
-### Support URL
-`https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/issues`
+```
+Saves which keyboard shortcuts the user has chosen to block, and syncs that choice through the browser's own storage sync.
+```
+
+**Host permission justification** (www.youtube.com)
+
+```
+The content script has to run on YouTube to stop the chosen key events before YouTube's player handles them, and to add the settings button under the video. It runs on no other site.
+```
+
+| Field | Value |
+|---|---|
+| Remote code | No, I am not using remote code |
+| Data usage, data types | tick none |
+| Certifications | tick all three |
+| Privacy policy URL | `https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/blob/main/docs/PRIVACY.md` |
+
+### Distribution tab
+
+Free, Public, all regions.
+
+### Test instructions (if asked)
+
+```
+No account needed. Open any YouTube video, press 5: the video does not jump. Press H to open the settings panel, switch off "Jump to a point in the video", close it and press 5 again: now it jumps.
+```
 
 ---
 
@@ -119,7 +143,7 @@ KEY FEATURES
 
 HOTKEYS YOU CAN CONTROL
 
-Numbers (0–9), Spacebar, Arrow Keys, Ctrl+Left/Right, F (fullscreen), M (mute), K (play/pause), J/L (±10s seek), T (theatre), C (captions), I (mini player), Shift+<> (speed), Period/Comma (frame skip), Home/End
+Numbers (0–9), Spacebar, Arrow Keys, Ctrl+Left/Right, F (fullscreen), M (mute), K (play/pause), J/L (±10s seek), T (theatre), C (captions), I (mini player), Shift+<> (speed), Period/Comma (frame skip)
 
 KEYBOARD SHORTCUT
 
@@ -161,7 +185,7 @@ https://greasyfork.org/en/scripts/563265-disable-youtube-hotkeys-with-modern-set
 
 ## Microsoft Edge Add-ons
 
-> Edge uses the same format as Chrome Web Store. Use the Chrome listing copy above.
+> Edge uses the same format as Chrome Web Store. Use the Chrome description and privacy text above.
 
 ### Notes specific to Edge submission
 - Upload the `youtube-hotkeys-blocker-vX.X.X-chrome.zip` artifact (Chrome build works on Edge)
@@ -192,9 +216,6 @@ Block distracting YouTube keyboard shortcuts with fine-grained, per-key control.
 
 ## Notes for All Stores
 
-- **Screenshots needed**: settings popup open on YouTube, options page, before/after comparison
-- **Promotional tile** (Chrome): 440×280 px
-- **Small tile** (Chrome): 96×96 px
-- **Store icon**: use `icons/icon128.png` from the built extension
+- **Images**: ready in `docs/store/`
 - **Version**: keep in sync with `package.json` (see CHANGELOG for the current release)
 - **Manifest version**: 3 (MV3) — mention this in listing if store requires it
