@@ -68,8 +68,8 @@ This is an independent project, not affiliated with or endorsed by YouTube or Go
 | Store icon | `docs/store/icon128.png` |
 | Screenshots | `docs/store/screenshot-1-youtube-panel.png`, `screenshot-2-all-settings.png`, `screenshot-3-popup.png` |
 | Small promo tile | `docs/store/promo-440x280.png` |
-| Marquee tile, video | leave empty |
-| Official URL | `yt-hotkeys.vkrishna04.me`, only selectable after verifying it in Search Console |
+| Marquee tile | `docs/store/marquee-1400x560.png` |
+| Official URL | `vkrishna04.me` (verified in Search Console) |
 | Homepage URL | `https://yt-hotkeys.vkrishna04.me/` |
 | Support URL | `https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/issues` |
 | Mature content | off |
@@ -99,7 +99,7 @@ The content script has to run on YouTube to stop the chosen key events before Yo
 | Remote code | No, I am not using remote code |
 | Data usage, data types | tick none |
 | Certifications | tick all three |
-| Privacy policy URL | `https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/blob/main/docs/PRIVACY.md` |
+| Privacy policy URL | `https://yt-hotkeys.vkrishna04.me/privacy.html` |
 
 ### Distribution tab
 
@@ -168,7 +168,7 @@ https://greasyfork.org/en/scripts/563265-disable-youtube-hotkeys-with-modern-set
 `https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/issues`
 
 ### Privacy Policy URL
-`https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/blob/main/docs/PRIVACY.md`
+`https://yt-hotkeys.vkrishna04.me/privacy.html`
 
 > Chrome Web Store also requires the Privacy practices tab to be filled in.
 > Declare **no** data collection for every category, and check the three
@@ -191,7 +191,7 @@ https://greasyfork.org/en/scripts/563265-disable-youtube-hotkeys-with-modern-set
 - Upload the `youtube-hotkeys-blocker-vX.X.X-chrome.zip` artifact (Chrome build works on Edge)
 - Category: `Productivity`
 - Age rating: `All ages`
-- Privacy policy: `https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/blob/main/docs/PRIVACY.md`
+- Privacy policy: `https://yt-hotkeys.vkrishna04.me/privacy.html`
 
 ---
 

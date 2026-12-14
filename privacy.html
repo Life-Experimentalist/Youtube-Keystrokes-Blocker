@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy | Keystrokes Blocker for YouTube</title>
+<meta name="description" content="Keystrokes Blocker for YouTube collects no data and makes no network requests.">
+<link rel="canonical" href="https://yt-hotkeys.vkrishna04.me/privacy.html">
+<link rel="icon" type="image/svg+xml" href="src/icons/icon.svg">
+<style>
+body{margin:0 auto;max-width:760px;padding:32px 20px 64px;background:#030303;color:#f5f5f5;font:16px/1.6 "Segoe UI",Roboto,Arial,sans-serif}
+a{color:#3ea6ff} h2{margin-top:32px} code{background:#272727;border-radius:4px;padding:1px 5px}
+table{border-collapse:collapse;width:100%} th,td{border:1px solid #333;padding:8px;text-align:left;vertical-align:top}
+</style>
+</head>
+<body>
+<p><a href="./">Back to Keystrokes Blocker</a></p>
+<h1>Privacy Policy</h1>
+<p><strong>Keystrokes Blocker for YouTube</strong>, browser extension and userscript.<br>Last updated: 2026-12-15</p>
+<h2>Summary</h2>
+<p>This extension collects nothing, transmits nothing, and contacts no server. It has no analytics, no telemetry, no crash reporting, and no remote configuration.</p>
+<h2>What data is stored</h2>
+<p>The only data that exists is your own settings: which YouTube keyboard shortcuts you have chosen to block, and your preference for the on-page toggle button.</p>
+<p>These are stored through your browser's own extension storage API (<code>chrome.storage.sync</code> / <code>browser.storage.sync</code>). If you are signed in to your browser and have sync enabled, your browser (not this extension) may replicate those settings to your other devices through your Google or Mozilla account. That transfer is handled entirely by the browser under its own privacy policy. The extension never sees, controls, or receives a copy of that traffic.</p>
+<p>You can erase all stored settings at any time by using <strong>Reset to defaults</strong> on the options page, or by removing the extension.</p>
+<h2>What data is not touched</h2>
+<ul><li>No browsing history, URLs or page content is logged, stored or transmitted. On YouTube pages the extension looks at the page layout only to place its button.</li><li>No video titles, watch history, account details, or cookies are accessed.</li><li>No keystrokes are recorded. The extension inspects key events only long enough to decide whether to stop that single event from reaching YouTube's own handler, and keeps nothing.</li><li>No personal or identifying information of any kind is collected.</li></ul>
+<h2>Network activity</h2>
+<p>The extension makes no network requests. It contains no remote code, no external scripts, no fonts or images loaded from third parties, and no tracking pixels. Everything it runs ships inside the package you installed.</p>
+<h2>Permissions and why they exist</h2>
+<table><tr><th>Permission</th><th>Why it is needed</th></tr><tr><td><code>storage</code></td><td>Saving your shortcut settings so they persist between sessions.</td></tr><tr><td>Access to <code>www.youtube.com</code></td><td>Declared through the content script's <code>matches</code> pattern. The extension's code runs only on YouTube pages and nowhere else.</td></tr></table>
+<p>No other permissions are requested. The extension cannot run on, read, or modify any site other than <code>www.youtube.com</code>.</p>
+<h2>Third parties</h2>
+<p>Your data is never sold, shared, or transferred to anyone, because none is collected. There are no third-party services involved.</p>
+<h2>Limited Use</h2>
+<p>The use of information received by this extension adheres to the Chrome Web Store User Data Policy, including the Limited Use requirements.</p>
+<h2>Userscript version</h2>
+<p>The Tampermonkey/Greasemonkey userscript behaves identically. It stores settings via <code>GM_setValue</code>, which keeps them in your userscript manager's local storage on your own machine.</p>
+<h2>Changes</h2>
+<p>Any change to this policy will be published on this page and noted in <a href="https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/blob/main/CHANGELOG.md">the changelog</a>.</p>
+<h2>Contact</h2>
+<p>Questions or concerns: open an issue at <a href="https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/issues">https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/issues</a>.</p>
+</body>
+</html>
