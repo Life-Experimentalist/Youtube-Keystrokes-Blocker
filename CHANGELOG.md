@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [5.2.0] - 2026-12-14
 
+### Added
+
+- H opens and closes the Hotkeys panel; Win + / (Cmd + / on macOS) opens YouTube's shortcut list.
+
 ### Fixed
 - The Hotkeys button no longer disappears while the next video loads. It stays in place between videos and is put back if YouTube redraws the actions row.
 - Browser shortcuts such as Ctrl+F, Ctrl+1 and Alt+Left are no longer swallowed by the matching single-key toggles.

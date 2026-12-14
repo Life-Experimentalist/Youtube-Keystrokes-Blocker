@@ -120,12 +120,20 @@
     // Synthetic events (our own "YouTube shortcut list" button) pass through.
     if (!e.isTrusted) return;
 
+    // H opens or closes our panel, so it is reachable even without the button.
+    const isPanelKey =
+      (e.key === "h" || e.key === "H") &&
+      !e.shiftKey &&
+      !e.ctrlKey &&
+      !e.altKey &&
+      !e.metaKey;
+
     // Keys pressed inside our panel work the panel and never reach YouTube.
     const panel = document.getElementById("yt-hk-panel");
     if (panel) {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" || (isPanelKey && panel.contains(target))) {
         block();
-        closeSettings();
+        if (e.type === "keydown" && !e.repeat) closeSettings();
         return;
       }
       if (panel.contains(target)) {
@@ -140,6 +148,21 @@
       target.isContentEditable;
 
     if (isTyping) return;
+
+    if (isPanelKey) {
+      block();
+      if (e.type === "keydown" && !e.repeat) {
+        document.getElementById("yt-hk-panel") ? closeSettings() : openSettings();
+      }
+      return;
+    }
+
+    // Win + / (Cmd + / on macOS) opens YouTube's own shortcut list.
+    if (e.metaKey && e.code === "Slash") {
+      block();
+      if (e.type === "keydown" && !e.repeat) openShortcutList();
+      return;
+    }
 
     // Leave browser and OS shortcuts (Ctrl+F, Ctrl+1, Alt+Left...) alone.
     if (e.metaKey || e.altKey) return;
@@ -334,6 +357,19 @@
   });
 
   // --- 2. UI: SETTINGS PANEL ---
+  function openShortcutList() {
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "?",
+        shiftKey: true,
+        code: "Slash",
+        keyCode: 191,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+  }
+
   function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -364,7 +400,7 @@
     const heading = el("div");
     heading.append(
       el("h2", "", "Blocked keys"),
-      el("p", "", "Switch a key on to stop YouTube reacting to it."),
+      el("p", "", "Switch a key on to stop YouTube reacting to it. H opens and closes this."),
     );
     const closeBtn = el("button", "yt-hk-close", "✕");
     closeBtn.setAttribute("aria-label", "Close");
@@ -403,16 +439,7 @@
     const shortcutsBtn = el("button", "yt-hk-btn", "YouTube shortcut list");
     shortcutsBtn.onclick = () => {
       closeSettings();
-      document.dispatchEvent(
-        new KeyboardEvent("keydown", {
-          key: "?",
-          shiftKey: true,
-          code: "Slash",
-          keyCode: 191,
-          bubbles: true,
-          cancelable: true,
-        }),
-      );
+      openShortcutList();
     };
     footer.append(resetBtn, shortcutsBtn);
 
@@ -428,7 +455,7 @@
     wrapper.id = "yt-hk-action-btn";
 
     const btn = el("button", "yt-hk-pill");
-    btn.title = "Choose which keys YouTube ignores";
+    btn.title = "Choose which keys YouTube ignores (H)";
     btn.setAttribute("aria-label", "Hotkeys");
     btn.onclick = openSettings;
 

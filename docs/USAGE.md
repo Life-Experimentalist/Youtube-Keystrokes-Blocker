@@ -9,6 +9,8 @@
 3. Click the **Hotkeys** button (⌨) in the actions bar below the video
 4. Toggle switches on or off. Changes save immediately
 
+Press **H** to open or close the panel without the button. **Win + /** (Cmd + / on macOS) opens YouTube's shortcut list.
+
 ---
 
 ## Accessing Settings
