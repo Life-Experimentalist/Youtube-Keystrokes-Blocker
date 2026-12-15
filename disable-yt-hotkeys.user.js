@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Disable YouTube Hotkeys with Modern Settings Page
 // @namespace    https://github.com/VKrishna04
-// @version      5.2.1
+// @version      5.3.0
 // @description  Disable YouTube keyboard shortcuts one by one: number keys, spacebar, arrows, M, F and more. Paused while you type.
 // @author       VKrishna04
 // @match        *://www.youtube.com/*

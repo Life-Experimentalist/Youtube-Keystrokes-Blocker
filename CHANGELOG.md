@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [5.3.0] - 2026-12-15
+
+### Changed
+- Firefox now needs version 140 (Android 142) or newer.
+- Updated the build tools to clear every critical and high npm audit finding. The extension itself has no runtime dependencies.
+
+---
+
 ## [5.2.1] - 2026-12-15
 
 ### Fixed

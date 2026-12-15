@@ -4,7 +4,7 @@
 
 Disable YouTube keyboard shortcuts one by one: stop number keys skipping the video, M muting it or spacebar pausing it, and keep the hotkeys you need — available as a **native browser extension** and a **userscript**.
 
-[![Version](https://img.shields.io/badge/version-5.2.1-brightgreen?style=flat-square)](https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/releases/latest)
+[![Version](https://img.shields.io/badge/version-5.3.0-brightgreen?style=flat-square)](https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/releases/latest)
 [![GitHub Stars](https://img.shields.io/github/stars/Life-Experimentalist/Youtube-Keystrokes-Blocker?style=flat-square&logo=github)](https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/stargazers)
 [![GitHub Issues](https://img.shields.io/github/issues/Life-Experimentalist/Youtube-Keystrokes-Blocker?style=flat-square)](https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/issues)
 [![GitHub Last Commit](https://img.shields.io/github/last-commit/Life-Experimentalist/Youtube-Keystrokes-Blocker?style=flat-square)](https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/commits/main)

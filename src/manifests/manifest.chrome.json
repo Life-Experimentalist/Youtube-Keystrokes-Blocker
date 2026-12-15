@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "Keystrokes Blocker for YouTube",
-    "version": "5.2.1",
+    "version": "5.3.0",
     "description": "Disable YouTube keyboard shortcuts one by one: number keys, spacebar, arrows, M, F and more. Keep the hotkeys you need.",
     "author": "VKrishna04",
     "homepage_url": "https://yt-hotkeys.vkrishna04.me/",
