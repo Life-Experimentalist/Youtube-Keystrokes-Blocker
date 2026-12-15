@@ -644,6 +644,15 @@
         transition: all 0.3s ease;
       }
 
+      a.browser {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      a.browser:not([href]) {
+        pointer-events: none;
+      }
+
       .browser:hover {
         transform: scale(1.1);
       }
@@ -2063,7 +2072,7 @@
     <section class="browser-support">
       <h2 class="section-title">Supported Browsers</h2>
       <div class="browsers">
-        <div class="browser">
+        <a class="browser" href="https://chromewebstore.google.com/detail/keystrokes-blocker-for-yo/nlnifkfkacoegaaomciccoflimmadcan" target="_blank" rel="noopener">
           <div class="browser-icon">
             <img
               src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/chrome/chrome-original.svg"
@@ -2071,8 +2080,8 @@
               height="48" alt="Chrome" loading="lazy" />
           </div>
           <div class="browser-name">Chrome</div>
-        </div>
-        <div class="browser">
+        </a>
+        <a class="browser" id="ff-tile" target="_blank" rel="noopener">
           <div class="browser-icon">
             <img
               src="https://upload.wikimedia.org/wikipedia/commons/a/a0/Firefox_logo%2C_2019.svg"
@@ -2080,8 +2089,8 @@
               height="48" alt="Firefox" loading="lazy" />
           </div>
           <div class="browser-name">Firefox</div>
-        </div>
-        <div class="browser">
+        </a>
+        <a class="browser" href="https://chromewebstore.google.com/detail/keystrokes-blocker-for-yo/nlnifkfkacoegaaomciccoflimmadcan" target="_blank" rel="noopener">
           <div class="browser-icon">
             <img
               src="https://upload.wikimedia.org/wikipedia/commons/9/98/Microsoft_Edge_logo_%282019%29.svg"
@@ -2089,7 +2098,7 @@
               height="48" alt="Microsoft Edge" loading="lazy" />
           </div>
           <div class="browser-name">Edge</div>
-        </div>
+        </a>
         <div class="browser">
           <div class="browser-icon">
             <img
@@ -2104,7 +2113,7 @@
     <section class="userscript-managers">
       <h2 class="section-title">Supported Userscript Managers</h2>
       <div class="browsers">
-        <div class="browser">
+        <a class="browser" href="https://greasyfork.org/en/scripts/563265-disable-youtube-hotkeys-with-modern-settings-page" target="_blank" rel="noopener">
           <div class="browser-icon">
             <img
               src="https://greasyfork.org/vite/assets/blacklogo96-CxYTSM_T.png"
@@ -2114,8 +2123,8 @@
             />
           </div>
           <div class="browser-name">GreasyFork</div>
-        </div>
-        <div class="browser">
+        </a>
+        <a class="browser" href="https://www.tampermonkey.net/" target="_blank" rel="noopener">
           <div class="browser-icon">
             <svg
               role="img"
@@ -2135,8 +2144,8 @@
             </svg>
           </div>
           <div class="browser-name">Tampermonkey</div>
-        </div>
-        <div class="browser">
+        </a>
+        <a class="browser" href="https://www.greasespot.net/" target="_blank" rel="noopener">
           <div class="browser-icon">
             <img
               src="https://upload.wikimedia.org/wikipedia/commons/f/fc/Greasemonkey.svg"
@@ -2144,8 +2153,8 @@
               height="48" alt="Greasemonkey" loading="lazy" />
           </div>
           <div class="browser-name">Greasemonkey</div>
-        </div>
-        <div class="browser">
+        </a>
+        <a class="browser" href="https://violentmonkey.github.io/" target="_blank" rel="noopener">
           <div class="browser-icon">
             <img
               src="https://violentmonkey.github.io/_astro/vm.C4h557K-.png"
@@ -2153,7 +2162,7 @@
               height="48" alt="Violentmonkey" loading="lazy" />
           </div>
           <div class="browser-name">Violentmonkey</div>
-        </div>
+        </a>
       </div>
     </section>
 
@@ -2577,6 +2586,17 @@
         if (content) content.classList.add("active");
         if (btn) btn.classList.add("active");
       }
+    </script>
+    <script>
+      // Link the Firefox tile once the AMO listing is public.
+      fetch("https://addons.mozilla.org/api/v5/addons/addon/keystrokes-blocker-for-youtube/")
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d || !d.url) return;
+          var t = document.getElementById("ff-tile");
+          if (t) t.href = d.url;
+        })
+        .catch(function () {});
     </script>
   </body>
 </html>
