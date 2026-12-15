@@ -8,6 +8,7 @@ Disable YouTube keyboard shortcuts one by one: stop number keys skipping the vid
 [![GitHub Stars](https://img.shields.io/github/stars/Life-Experimentalist/Youtube-Keystrokes-Blocker?style=flat-square&logo=github)](https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/stargazers)
 [![GitHub Issues](https://img.shields.io/github/issues/Life-Experimentalist/Youtube-Keystrokes-Blocker?style=flat-square)](https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/issues)
 [![GitHub Last Commit](https://img.shields.io/github/last-commit/Life-Experimentalist/Youtube-Keystrokes-Blocker?style=flat-square)](https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/commits/main)
+[![Chrome Web Store](https://img.shields.io/badge/Chrome%20Web%20Store-install-4285F4?style=flat-square&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/keystrokes-blocker-for-yo/nlnifkfkacoegaaomciccoflimmadcan)
 [![Greasy Fork](https://img.shields.io/badge/Greasy%20Fork-563265-FF0000?style=flat-square&logo=tampermonkey&logoColor=white)](https://greasyfork.org/en/scripts/563265-disable-youtube-hotkeys-with-modern-settings-page)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue?style=flat-square)](LICENSE.md)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES2020+-yellow?style=flat-square)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
@@ -42,7 +43,11 @@ Disable YouTube keyboard shortcuts one by one: stop number keys skipping the vid
 
 ### Browser Extension
 
-#### Chrome and Edge
+#### Chrome
+
+Install from the [Chrome Web Store](https://chromewebstore.google.com/detail/keystrokes-blocker-for-yo/nlnifkfkacoegaaomciccoflimmadcan).
+
+#### Chrome and Edge (manual)
 
 1. Download `youtube-hotkeys-blocker-v5.0.0-chrome.zip` from [GitHub Releases](https://github.com/Life-Experimentalist/Youtube-Keystrokes-Blocker/releases/latest)
 2. Unzip to a permanent folder
