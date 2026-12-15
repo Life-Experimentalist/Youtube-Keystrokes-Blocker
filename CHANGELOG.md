@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [5.2.1] - 2026-12-15
+
+### Fixed
+- The Hotkeys button text and icon are light in YouTube's dark mode instead of dark.
+- Keys typed into fields inside a shadow root (and select menus) are no longer blocked.
+- The extension no longer treats a removed setting as blocked.
+
+### Changed
+- The project site and README link to the Chrome Web Store listing.
+
+---
+
 ## [5.2.0] - 2026-12-14
 
 ### Added

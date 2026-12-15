@@ -1,6 +1,6 @@
 {
   "name": "youtube-keystrokes-blocker",
-  "version": "5.2.0",
+  "version": "5.2.1",
   "type": "module",
   "description": "Disable YouTube keyboard shortcuts one by one: number keys, spacebar, arrows, M, F and more. Keep the hotkeys you need.",
   "main": "disable-yt-hotkeys.user.js",

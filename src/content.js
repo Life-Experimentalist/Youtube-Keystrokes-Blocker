@@ -28,7 +28,8 @@
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== "sync") return;
     for (const [key, { newValue }] of Object.entries(changes)) {
-      _store[key] = newValue;
+      if (newValue === undefined) delete _store[key];
+      else _store[key] = newValue;
     }
   });
 
@@ -54,7 +55,7 @@
       let hasAny = false;
       const merged = {};
       for (const k of Object.keys(defaultValue)) {
-        if (k in _store) {
+        if (_store[k] !== undefined) {
           merged[k] = _store[k];
           hasAny = true;
         }
@@ -195,7 +196,8 @@
   // --- 1. HOTKEY BLOCKING LOGIC ---
   function handleHotkeyEvent(e) {
     const currentSettings = getSettings();
-    const target = e.target;
+    // The real origin, even when YouTube moves the field into a shadow root.
+    const target = (e.composedPath && e.composedPath()[0]) || e.target;
     const block = () => {
       e.preventDefault();
       e.stopPropagation();
@@ -227,9 +229,10 @@
     }
 
     const isTyping =
-      target.tagName === "INPUT" ||
-      target.tagName === "TEXTAREA" ||
-      target.isContentEditable;
+      target?.tagName === "INPUT" ||
+      target?.tagName === "TEXTAREA" ||
+      target?.tagName === "SELECT" ||
+      target?.isContentEditable;
 
     if (isTyping) return;
 

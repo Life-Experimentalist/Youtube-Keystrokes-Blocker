@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Disable YouTube Hotkeys with Modern Settings Page
 // @namespace    https://github.com/VKrishna04
-// @version      5.2.0
+// @version      5.2.1
 // @description  Disable YouTube keyboard shortcuts one by one: number keys, spacebar, arrows, M, F and more. Paused while you type.
 // @author       VKrishna04
 // @match        *://www.youtube.com/*
@@ -111,7 +111,8 @@
   // --- 1. HOTKEY BLOCKING LOGIC ---
   function handleHotkeyEvent(e) {
     const currentSettings = getSettings();
-    const target = e.target;
+    // The real origin, even when YouTube moves the field into a shadow root.
+    const target = (e.composedPath && e.composedPath()[0]) || e.target;
     const block = () => {
       e.preventDefault();
       e.stopPropagation();
@@ -143,9 +144,10 @@
     }
 
     const isTyping =
-      target.tagName === "INPUT" ||
-      target.tagName === "TEXTAREA" ||
-      target.isContentEditable;
+      target?.tagName === "INPUT" ||
+      target?.tagName === "TEXTAREA" ||
+      target?.tagName === "SELECT" ||
+      target?.isContentEditable;
 
     if (isTyping) return;
 

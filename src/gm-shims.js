@@ -28,7 +28,8 @@
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== "sync") return;
     for (const [key, { newValue }] of Object.entries(changes)) {
-      _store[key] = newValue;
+      if (newValue === undefined) delete _store[key];
+      else _store[key] = newValue;
     }
   });
 
@@ -54,7 +55,7 @@
       let hasAny = false;
       const merged = {};
       for (const k of Object.keys(defaultValue)) {
-        if (k in _store) {
+        if (_store[k] !== undefined) {
           merged[k] = _store[k];
           hasAny = true;
         }
