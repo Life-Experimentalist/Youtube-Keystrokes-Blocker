@@ -2589,10 +2589,10 @@
     </script>
     <script>
       // Link the Firefox tile once the AMO listing is public.
-      fetch("https://addons.mozilla.org/api/v5/addons/addon/keystrokes-blocker-for-youtube/")
+      fetch("https://addons.mozilla.org/api/v5/addons/addon/youtube-keystrokes-blocker%40VKrishna04/")
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (d) {
-          if (!d || !d.url) return;
+          if (!d || d.guid !== "youtube-keystrokes-blocker@VKrishna04" || String(d.url).indexOf("https://addons.mozilla.org/") !== 0) return;
           var t = document.getElementById("ff-tile");
           if (t) t.href = d.url;
         })
