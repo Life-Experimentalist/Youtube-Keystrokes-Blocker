@@ -597,6 +597,7 @@
     ytd-watch-metadata #actions-inner { display: flex; flex-direction: row !important; justify-content: flex-end; align-items: center; }
     #yt-hk-action-btn { flex-shrink: 0; display: flex; align-items: center; margin-left: 8px; }
     .yt-hk-pill { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 16px 0 12px; border: none; border-radius: 18px; cursor: pointer; white-space: nowrap; font: 500 14px/36px Roboto, Arial, sans-serif; background: var(--yt-spec-badge-chip-background, rgba(128,128,128,.15)); color: var(--yt-spec-text-primary, #0f0f0f); }
+    html[dark] .yt-hk-pill { color: var(--yt-spec-text-primary, #f1f1f1); background: var(--yt-spec-badge-chip-background, rgba(255,255,255,.1)); }
     .yt-hk-pill:hover { background: var(--yt-spec-button-chip-background-hover, rgba(128,128,128,.3)); }
     .yt-hk-pill svg { width: 24px; height: 24px; fill: currentColor; }
     @media (max-width: 1015px) { .yt-hk-pill { width: 36px; padding: 0; justify-content: center; } .yt-hk-pill span { display: none; } }
